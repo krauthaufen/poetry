@@ -1204,13 +1204,16 @@ let private toggle (id : int) (m : Model) : Model =
         // in a jewel's radius that lets it be allocated without a way to it
         { m with Allocated = m.Allocated.Add id; Edited = true }
     else
-        // breadth first from the passive towards anything allocated (or a start to begin from)
+        // breadth first from the passive towards anything allocated (or a start to begin from:
+        // the class' own where the build names it, as a new build does, any while nothing is taken)
+        let own = Set.intersect starts m.Allocated
+        let begins (n : int) = if own.IsEmpty then starts.Contains n && m.Allocated.IsEmpty else own.Contains n
         let rec search (seen : Map<int, int>) (front : int list) =
             match front with
             | [] -> None
             | i :: rest ->
                 let near = Map.tryFind i m.Neighbours |> Option.defaultValue []
-                if m.Allocated.Contains i || ascStarts.Contains i || near |> List.exists ascStarts.Contains || (near |> List.exists starts.Contains && m.Allocated.IsEmpty) then Some (i, seen)
+                if (m.Allocated.Contains i && not (starts.Contains i)) || ascStarts.Contains i || near |> List.exists ascStarts.Contains || near |> List.exists begins then Some (i, seen)
                 else
                     let more = next i |> List.filter (fun n -> not (seen.ContainsKey n))
                     search (more |> List.fold (fun s n -> Map.add n i s) seen) (rest @ more)
@@ -2948,11 +2951,18 @@ let view (m : Model) : Node<Msg> =
                         select {
                             Dom.Class "pick"
                             Dom.OnChange NewClass
+                            // (what is shown is what the model has: a browser that brings back what
+                            // was chosen before tells nobody)
+                            Dom.Attr ("autocomplete", "off")
                             for (value, shown) in classes |> List.collect (fun (klass, ascendancies) -> ascendancies |> List.map (fun a -> klass + "|" + a, a + " (" + klass + ")")) do
-                                option { Dom.Attr ("value", value); shown }
+                                option {
+                                    Dom.Attr ("value", value)
+                                    if value = m.NewOf then Dom.Attr ("selected", "selected")
+                                    shown
+                                }
                         }
                         span { "level" }
-                        input { Dom.Class "level"; Dom.Attr ("type", "number"); Dom.Attr ("min", "1"); Dom.Attr ("max", "100"); Dom.Attr ("value", "90"); Dom.OnInput NewLevel }
+                        input { Dom.Class "level"; Dom.Attr ("type", "number"); Dom.Attr ("min", "1"); Dom.Attr ("max", "100"); Dom.Attr ("value", "90"); Dom.Attr ("autocomplete", "off"); Dom.OnInput NewLevel }
                         button { Dom.Class "act"; Dom.OnClick (fun _ -> NewBuild); "Start" }
                     }
                 }

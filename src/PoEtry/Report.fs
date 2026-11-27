@@ -389,6 +389,8 @@ module Report =
             match s "gem" "" with
             | "" -> Setup.strongest c o (Encounter.boss level Rarity.defaults 30.0 |> List.map (fun e -> { e with Life = 1e12 })) |> Option.defaultValue ""
             | g -> g
+        // (a build without a skill has nothing to fight with: said, not fought)
+        if gem = "" then failwith "no skill to use: add a skill gem"
         // what is pressed: by skill type, or ("rotation", names apart by "|") these in this order,
         // the first that is ready: each as its type says (a buff kept up, a curse kept on the
         // target), otherwise whenever its cooldown is over; those at the end that have no
