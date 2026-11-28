@@ -1106,6 +1106,20 @@
 </head>
 <body>
   <div id="app"></div>
+  <script>
+    // The page draws with WebGPU and does not start without it: said, in place of an empty page.
+    (() => {
+      const say = () => {
+        if (document.getElementById("nogpu")) return;
+        const d = document.createElement("div"); d.id = "nogpu";
+        d.style.cssText = "position:fixed;left:50%;top:30%;transform:translateX(-50%);max-width:560px;width:calc(100% - 48px);box-sizing:border-box;padding:20px 24px;border:1px solid #6b5a3a;background:#17130d;color:#d8c9a8;font:16px/1.5 serif;z-index:1000";
+        d.innerHTML = "<b>This page needs WebGPU, and this browser does not offer it.</b><br><br>On Linux it is switched off in most browsers. To switch it on:<br>Chrome, Chromium, Edge: <code>chrome://flags/#enable-unsafe-webgpu</code> (and <code>#enable-vulkan</code>), then restart.<br>Firefox: <code>dom.webgpu.enabled</code> in <code>about:config</code>, then restart.";
+        document.body.appendChild(d);
+      };
+      if (!navigator.gpu) say();
+      addEventListener("unhandledrejection", (e) => { if (/shared runtime not installed/.test(String(e.reason && e.reason.message))) say(); });
+    })();
+  </script>
   <script type="module" src="./build/entry.js"></script>
 </body>
 </html>
