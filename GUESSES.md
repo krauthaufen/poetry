@@ -30,7 +30,7 @@ confidence in RULES.md (and the comment in Constants.fs) and add a test.
 
 | Rule | What is assumed | Source, and what is guessed | Confidence |
 |---|---|---|---|
-| Armour Break: Duration | Fully broken armour comes back after 12 seconds; the game says that. For armour that is only partly broken it says nothing, and the simulator lets it come back after the same 12 seconds. | game keyword text ("Fully Broken for 12 seconds"); the partial case is our reading | data / guess |
+| Armour Break: Duration | Fully broken armour comes back after 12 seconds; the game says that. For armour that is only partly broken it says nothing, and the simulator lets it come back after the same 12 seconds. | game keyword text ("Fully Broken for 15 seconds", GameConstants BaseBrokenArmourDurationMs; 12 s before 1.0); the partial case is our reading | data / guess |
 
 ### Ailments
 
@@ -125,7 +125,7 @@ confidence in RULES.md (and the comment in Constants.fs) and add a test.
 | Minions: Kelari's Malediction | The beetles that Kelari's Malediction raises from corpses are taken to be sent to explode at once. | game data; "Summons 2 Beetles per Corpse consumed" from the wiki. That the player commands them at once is a guess | data; guess |
 | Totems, curses, buffs, damage over time: Totems | All of a gem's totems stand after one use of it, and totems cannot be killed. Placing each one and losing them to damage are left out. | gem data; stat description | data; the simplifications are guesses |
 | Totems, curses, buffs, damage over time: Aftershock | An Aftershock hits the same area again for the same damage. That it may land a little beside the first hit is ignored. | stat text | guess (same damage and area) |
-| Totems, curses, buffs, damage over time: Jagged Ground | Jagged Ground slows enemies in it. An enemy hit where the ground appears is taken to stay in it for its whole time. | poe2db keyword text, GameConstants `JaggedGroundMagnitude`, support gem data and descriptions. That an enemy stays in the patch is a guess | data / guess |
+| Totems, curses, buffs, damage over time: Jagged Ground | Jagged Ground slows enemies in it. An enemy hit where the ground appears is taken to stay in it for its whole time. | the game's keyword text, GameConstants `JaggedGroundMagnitude` and `JaggedGroundBaseDurationMs`, support gem data and descriptions. That an enemy stays in the patch is a guess | data / guess |
 | Totems, curses, buffs, damage over time: Curses that hinder | A curse that also hinders (15% slower) slows less on enemies that curses are weaker on, such as bosses. That it scales this way is assumed. | stat description; scaling with the enemy's curse effect is a guess | data / guess |
 | Totems, curses, buffs, damage over time: Limits of what stands | A skill with a limit on what stands at once (storms, orbs) is recast evenly, so that the full number always stands. This is a way of playing, not a game rule. | gem data, skill type `Limit`; when it is cast again: a way to play within the limit | data; play: guess |
 | Totems, curses, buffs, damage over time: Shapeshift skills | A character that uses a shapeshift skill is treated as shapeshifted for the whole fight. | using one means "while Shapeshifted" conditions hold for the whole fight | | guess |
