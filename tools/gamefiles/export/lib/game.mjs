@@ -110,8 +110,19 @@ export function loadSchema() {
       if (!col) throw new Error(`schema-overrides.json: ${name} has no column ${idx}`);
       Object.assign(col, typeof patch === 'string' ? { name: patch } : patch);
     }
+    // columns removed from or inserted into the row: numbers are the schema's (0-based), as for "patch";
+    // "insert": { "<n>": column or [columns] } puts them before the schema's column n
+    const col = c => ({ name: null, array: false, interval: false, references: null, ...c });
+    const edits = [
+      ...(o.remove || []).map(i => [Number(i), 1, []]),
+      ...Object.entries(o.insert || {}).map(([i, c]) => [Number(i), 0, [].concat(c).map(col)]),
+    ].sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    for (const [i, n, cs] of edits) {
+      if (i > t.columns.length - n) throw new Error(`schema-overrides.json: ${name} has no column ${i}`);
+      t.columns.splice(i, n, ...cs);
+    }
     // columns added at the end of the row
-    for (const c of o.append || []) t.columns.push({ array: false, interval: false, references: null, ...c });
+    for (const c of o.append || []) t.columns.push({ name: null, array: false, interval: false, references: null, ...c });
   }
   const stamp = crypto.createHash('sha1').update(schemaText).update(overridesText).digest('hex').slice(0, 10);
   return { tables, enums, stamp, createdAt: schema.createdAt };

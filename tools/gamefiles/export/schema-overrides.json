@@ -1,5 +1,5 @@
 {
-  "_comment": "Local corrections to the community dat schema (../schema.min.json). Per table either \"patch\": { \"<column number, 0-based>\": \"Name\" or { name, type, array, references } } to name or retype a column, \"append\": [columns] for columns added at the end of a row, or \"columns\": [...] to give the whole row layout by hand. A column is { name, type, array?, interval?, references? } with type one of bool string i16 u16 i32 u32 f32 enumrow row foreignrow array. See PATCHDAY.md.",
+  "_comment": "Local corrections to the community dat schema (../schema.min.json). Per table either \"patch\": { \"<column number, 0-based>\": \"Name\" or { name, type, array, references } } to name or retype a column, \"remove\": [column numbers] and \"insert\": { \"<column number>\": column or [columns] } (placed before that column) for a changed row, \"append\": [columns] for columns added at the end of a row, or \"columns\": [...] to give the whole row layout by hand. A column is { name, type, array?, interval?, references? } with type one of bool string i16 u16 i32 u32 f32 enumrow row foreignrow array. See PATCHDAY.md.",
   "tables": {
     "Stats": {
       "patch": {
@@ -25,6 +25,63 @@
     "MonsterTypes": {
       "patch": {
         "8": "BaseDamageIgnoresAttackSpeed"
+      }
+    },
+    "GrantedEffects": {
+      "_comment": "1.0: one byte new after SupportGemLetter",
+      "insert": {
+        "4": {
+          "type": "bool"
+        }
+      }
+    },
+    "GrantedEffectStatSetsPerLevel": {
+      "_comment": "1.0: the bool and the number after GrantedEffects are gone",
+      "remove": [
+        7,
+        8
+      ]
+    },
+    "PassiveSkills": {
+      "_comment": "1.0: ReminderStrings is gone; 29 bytes new at the end",
+      "remove": [
+        18
+      ],
+      "append": [
+        {
+          "type": "bool"
+        },
+        {
+          "type": "bool"
+        },
+        {
+          "type": "bool"
+        },
+        {
+          "type": "foreignrow"
+        },
+        {
+          "type": "bool"
+        },
+        {
+          "type": "bool"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "Characters": {
+      "_comment": "1.0: two keys new before Attr",
+      "insert": {
+        "50": [
+          {
+            "type": "foreignrow"
+          },
+          {
+            "type": "foreignrow"
+          }
+        ]
       }
     }
   }
