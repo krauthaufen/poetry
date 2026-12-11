@@ -84,7 +84,7 @@ export function run(game, ctx) {
         const rep = game.ref('Ascendancy', a.BaseAscendancy);
         if (rep) replacements.set(rep.Name, a.Name);
         cls.ascendancies.push({ id: a.Name, name: a.Name, internalId: a.Id, replace: rep ? rep.Name : undefined,
-          background: { image: 'Classes' + a.Name, section: 'AscendancyBackground', x: 0, y: 0, width: 1500, height: 1500 } });
+          background: { image: 'Classes' + a.Name, file: a.PassiveTreeImage, section: 'AscendancyBackground', x: 0, y: 0, width: 1500, height: 1500 } });
       }
       if (cls.ascendancies.length) classes.push(cls);
     }

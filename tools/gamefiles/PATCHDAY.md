@@ -35,8 +35,13 @@ Then, by hand, once the comparison looks right:
 ```bash
 cp out/game-direct/{skills,gems,minions,bases,mods,tree}.json out/game-direct/statdesc_*.json data/game/
 cp out/generated/*.fs src/PoEtry/
-python3 tools/export/tree_ui.py out/game-direct/tree-full.json <pob-web>/packages/web/public/data/sprites/_sprites.json
+python3 tools/export/tree_ui.py out/game-direct/tree-full.json <pob-web>/packages/web/public/data/sprites/_sprites.json [<game art>]
 ```
+
+`tree_ui.py` prints nothing about icons it could not find; count the nodes without `icon` in `web/public/tree.json`.
+Icons and ascendancy pictures newer than the sprite sheets come out of the game: write the missing icon paths
+(the `icon` of those nodes in `tree-full.json`) into a file and run
+`node export/dev/art.mjs <that file> <game art> art/2dart/baseclassillustrations`, then pass `<game art>` as above.
 
 The single steps:
 

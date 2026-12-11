@@ -4,7 +4,10 @@ tree export): web/public/tree.json (nodes with position, kind, name, stats, neig
 classes that start there) and web/public/tree.svg (every connection drawn once, as the game
 curves it).
 
-  python3 tools/export/tree_ui.py <PoB src>/TreeData/0_5/tree.json [<pob-web>/packages/web/public/data/sprites/_sprites.json]
+  python3 tools/export/tree_ui.py <PoB src>/TreeData/0_5/tree.json [<pob-web>/packages/web/public/data/sprites/_sprites.json [<game art>]]
+
+<game art> is a folder of files taken out of the game (art/2dart/skillicons/..., baseclassillustrations/*.dds):
+icons and class pictures the sprite sheets do not have are read from there.
 """
 import json, math, os, sys
 
@@ -124,12 +127,48 @@ def find(sprite, prefer):
                 r = v["sprites"][sprite]
                 return [sheet("sprites/" + v["sheet"], v["width"], v["height"]), r["x"], r["y"], r["w"], r["h"]]
     return None
+gameArt = sys.argv[3] if len(sys.argv) > 3 else ""
+def gameFile(name):
+    """a file of the game as kept in <game art>: by its path below art/2dart, or by its name alone"""
+    low = name.lower()
+    for p in (low, low.replace("art/2dart/", "", 1), os.path.join("baseclassillustrations", os.path.basename(low))):
+        if gameArt and os.path.exists(os.path.join(gameArt, p)): return os.path.join(gameArt, p)
+    return None
+extra = {}
+def fromGame(icon):
+    """an icon the sheets lack, on pages of our own (cells of 128 px)"""
+    if icon not in extra:
+        f = gameFile(icon)
+        if not f: return None
+        from PIL import Image
+        im = Image.open(f).convert("RGBA")
+        if max(im.size) > 128: im = im.resize((128, 128), Image.LANCZOS)
+        extra[icon] = im
+    names = list(extra)
+    i = names.index(icon)
+    per, cols = (PAGE // 128) ** 2, PAGE // 128
+    im = extra[icon]
+    return ["art/icons-%d.png" % (i // per), ((i % per) % cols) * 128, ((i % per) // cols) * 128, im.size[0], im.size[1]]
 if sprites:
+    late = []
     for node in nodes:
         icon = src["nodes"][str(node["id"])].get("icon")
         big = node["kind"] in ("notable", "keystone")
         at = icon and find(icon, ["skills_128", "skills_64", "skills_17"] if big else ["skills_64", "skills_128", "skills_17"])
         if at: node["icon"] = at
+        elif icon and fromGame(icon): late.append((node, icon))
+    if extra:
+        from PIL import Image
+        os.makedirs(artDir, exist_ok=True)
+        per, cols = (PAGE // 128) ** 2, PAGE // 128
+        names = list(extra)
+        for n in range(0, len(names), per):
+            page = Image.new("RGBA", (PAGE, PAGE))
+            for i, s in enumerate(names[n:n + per]): page.paste(extra[s], ((i % cols) * 128, (i // cols) * 128))
+            page.save(os.path.join(artDir, "icons-%d.png" % (n // per)))
+        for node, icon in late:
+            url, x, y, w, h = fromGame(icon)
+            node["icon"] = [sheet(url, PAGE, PAGE), x, y, w, h]
     def frame(normal, alloc):
         return {"normal": find(normal, ["group-background"]), "alloc": find(alloc, ["group-background"])}
     frames = {"small": frame("PSSkillFrame", "PSSkillFrameActive"), "attribute": frame("PSSkillFrame", "PSSkillFrameActive"),
@@ -159,10 +198,12 @@ if len(sys.argv) > 2:
             bg = a.get("background")
             if not bg: continue
             r = big["sprites"].get(bg.get("image") or ("Classes" + a["name"]))
+            own = None if r else (bg.get("file") and gameFile(bg["file"]))
             url = None
-            if r:
+            if r or own:
                 url = "art/class-%s.png" % a["name"].lower().replace(" ", "-")
-                source.crop((r["x"], r["y"], r["x"] + r["w"], r["y"] + r["h"])).resize((PAGE, PAGE), Image.LANCZOS).save(os.path.join(root, "web", "public", url))
+                picture = source.crop((r["x"], r["y"], r["x"] + r["w"], r["y"] + r["h"])) if r else Image.open(own).convert("RGBA")
+                picture.resize((PAGE, PAGE), Image.LANCZOS).save(os.path.join(root, "web", "public", url))
             ascendancies.append({"name": a["name"], "x": round(bg["x"], 1), "y": round(bg["y"], 1), "width": bg["width"], "art": url})
     ring = next(v for k, v in sprites.items() if k.startswith("ascendancy-background_4000"))
     r = ring["sprites"]["BGTree"]

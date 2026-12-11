@@ -1526,6 +1526,8 @@ let private kept (m : Model) : string =
 let private classes =
     [ "Witch", [ "Infernalist"; "Blood Mage"; "Lich"; "Abyssal Lich" ]
       "Ranger", [ "Deadeye"; "Pathfinder" ]
+      "Duelist", [ "Master at Arms"; "Knight" ]
+      "Shadow", [ "Assassin"; "Infiltrator" ]
       "Warrior", [ "Titan"; "Warbringer"; "Smith of Kitava" ]
       "Sorceress", [ "Stormweaver"; "Chronomancer"; "Disciple of Varashta" ]
       "Huntress", [ "Amazon"; "Spirit Walker"; "Ritualist" ]
