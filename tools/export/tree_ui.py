@@ -71,6 +71,16 @@ for key, n in src["nodes"].items():
     # only there once these passives are allocated (the Oracle's "The Unseen Path" opens 197)
     if n.get("unlockConstraint"): node["unlock"] = [int(i) for i in n["unlockConstraint"].get("nodes", []) if i]
     if n.get("classesStart"): node["classes"] = n["classesStart"]
+    # a passive that is a choice says what can be chosen (what the choices add to its own lines);
+    # a quest's says how it is earned
+    if n.get("quest") and not node["stats"]: node["stats"] = [n["quest"]]
+    if n.get("variants"):
+        own = set(node["stats"])
+        lines = list(node["stats"]) + ["One of:"]
+        for v in n["variants"]:
+            adds = [l.replace("\n", "; ") for l in v["stats"] if l not in own]
+            lines.append((v["name"] + ": " if v["name"] != node["name"] else "") + "; ".join(adds) if adds else v["name"])
+        node["stats"] = lines
     if n.get("options"):
         # an attribute node: what it can be made
         node["options"] = [{"name": o.get("name", ""), "stats": o.get("stats", [])} for o in (n["options"].values() if isinstance(n["options"], dict) else n["options"])]

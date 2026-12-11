@@ -146,6 +146,17 @@ export function run(game, ctx) {
         const grantedGem = game.ref('SkillGems', row.GrantedSkill);
         if (grantedGem) for (const _ of grantedGem.GemEffects) node.stats.push('Grants Skill: ' + game.table('BaseItemTypes')[grantedGem.BaseItemType].Name);
         if (row.SkillPointsGranted > 0) node.stats.push(`Grants ${row.SkillPointsGranted} Passive Skill Point`);
+        // a passive that is a choice (an ascendancy's "choose one", a quest's tattoo): what can be chosen
+        if (row.VariantType != null && !row.IsAttribute) {
+          const variants = game.table('PassiveSkillVariants').filter(v => v.Type === row.VariantType).map(v => game.table('PassiveSkills')[v.Variant]).filter(o => o && o._index !== row._index);
+          if (variants.length > 0) node.variants = variants.map(o => {
+            const lines = statLines(o), gem = game.ref('SkillGems', o.GrantedSkill);
+            if (gem) for (const _ of gem.GemEffects) lines.push('Grants Skill: ' + game.table('BaseItemTypes')[gem.BaseItemType].Name);
+            return { id: o.PassiveSkillGraphId, name: o.Name, stats: lines };
+          });
+        }
+        if (typeof row._75 === 'string' && row._75) node.quest = row._75;
+        if (row.FlavourText) node.flavour = row.FlavourText;
         if (row.WeaponPointsGranted > 0) node.stats.push(`${row.WeaponPointsGranted} Passive Skill Points become Weapon Set Skill Points`);
         const sw = game.rowBy('ClassPassiveSkillOverrides', 'SkillToOverride', row._index);
         if (sw) {
