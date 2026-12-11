@@ -418,7 +418,9 @@
             // Path of Building build is (gems, items and passives are added on the page)
             try {
               const [klass, ascendancy] = (q.get("of") || "").split("|");
-              const start = { Warrior: 47175, Mercenary: 50986, Ranger: 50459, Huntress: 50459, Monk: 44683, Sorceress: 54447, Witch: 54447, Druid: 61525 }[klass];
+              // (where the class starts on the tree: from the tree's own data, so a new class needs nothing here)
+              const drawn = await (await fetch("tree.json")).json();
+              const start = (drawn.nodes.find(n => n.kind === "start" && (n.classes || []).includes(klass)) || {}).id;
               if (!start || !/^[A-Za-z ]+$/.test(ascendancy || "")) throw new Error("choose a class");
               const level = Math.max(1, Math.min(100, Math.round(Number(q.get("level")) || 90)));
               const xml = '<PathOfBuilding2><Build level="' + level + '" className="' + klass + '" ascendClassName="' + ascendancy + '" mainSocketGroup="1" poetry="new" made="' + Date.now().toString(36) + '"/><Items activeItemSet="1"><ItemSet id="1"/></Items><Tree activeSpec="1"><Spec nodes="' + start + '"/></Tree><Skills activeSkillSet="1"><SkillSet id="1"/></Skills><Config/></PathOfBuilding2>';
