@@ -55,16 +55,16 @@ let main _ =
         equal true (xs |> List.forall (fun x -> x >= 0.0 && x < 1.0))
         near 0.5 (List.average xs |> fun m -> System.Math.Round(m, 1)))
 
-    test "inevitable critical hits: every hit crits, with 30% less bonus per re-roll" (fun () ->
+    test "inevitable critical hits: every hit crits, with 50% less bonus per re-roll" (fun () ->
         // 50% crit chance, +100% bonus on top of the base: a first-roll crit deals x3
         let skill = { fireSpell 100.0 with BaseCrit = 50.0 }
         let mods = ModDb.ofList [ Mod.flag (Named "InevitableCrits"); Mod.base' CritBonus 100.0 ]
         let rng = Rng 7u
         let hits = [ for _ in 1 .. 4000 -> Hit.roll rng ctx mods skill (enemy []) ]
         equal true (hits |> List.forall (fun h -> h.Crit))
-        // expected bonus share: 0.5 x 1 + 0.25 x 0.7 + 0.125 x 0.4 + 0.0625 x 0.1 (then nothing) = 0.73125
+        // expected bonus share: 0.5 x 1 + 0.25 x 0.5 (then nothing) = 0.625
         let mean = hits |> List.averageBy (fun h -> h.Unmitigated |> Map.toList |> List.sumBy snd)
-        let expected = 100.0 * (1.0 + 2.0 * 0.73125)
+        let expected = 100.0 * (1.0 + 2.0 * 0.625)
         if abs (mean - expected) > 0.03 * expected then failwithf "mean %.1f, expected %.1f" mean expected)
 
     test "hits ignore the elemental resistances of frozen enemies, where they are positive" (fun () ->
@@ -178,11 +178,11 @@ let main _ =
         let dealt = Hit.mitigate ctx ModDb.empty (enemy [ Mod.inc (DamageTaken AllDamage) 20.0 ]) (Map.ofList [ Cold, 100.0 ])
         near 120.0 dealt.[Cold])
 
-    test "ignite: 20% of the fire hit per second for 4 seconds" (fun () ->
+    test "ignite: 20% of the fire hit per second for 5 seconds" (fun () ->
         let hit = { Crit = false; Unmitigated = Map.ofList [ Fire, 100.0 ]; Dealt = Map.empty }
         let inflicts = Ailments.fromHit (Rng 1u) ctx (ModDb.ofList [ Mod.base' (AilmentChance Ignite) 100.0 ]) (enemy []) hit
         let ignite = inflicts |> List.pick (function Dot (Ignite, t, dps, dur, n) -> Some(t, dps, dur, n) | _ -> None)
-        equal (Fire, 20.0, 4.0, 1) ignite)
+        equal (Fire, 20.0, 5.0, 1) ignite)
 
     test "Flammability left by earlier fire hits adds to the chance to ignite" (fun () ->
         let def = enemy []
@@ -765,7 +765,7 @@ let main _ =
         // 100 into 90 life: 10 overkill is under 20% of 90: no explosion
         if (run 90.0).Counts.ContainsKey "overkill ignite:Blast" then failwith "overkill under the threshold should not explode")
 
-    test "armour break: hits strip armour; fully broken armour takes 20% increased physical damage" (fun () ->
+    test "armour break: hits strip armour; fully broken armour takes 25% increased physical damage" (fun () ->
         let swing = { Skill.make "Swing" [ Attack; Melee ] with BaseDamage = Map.ofList [ Physical, Range.fixedAt 1000.0 ]; BaseCrit = 0.0 }
         // 10000 armour against 1000 damage: 50% less. Breaking 400% of the damage dealt: 2000 after the first hit
         let armoured = { boss 1e9 with Mods = [ Mod.base' Armour 10000.0 ] }
@@ -775,11 +775,11 @@ let main _ =
         // hit 1: 500 dealt, breaks 2000 -> armour 8000: 1000 x (1 - 8000/18000) = 555.6, breaks 2222 -> 5778:
         // 1000 x (1 - 5778/15778) = 633.8
         near (500.0 + 1000.0 * (1.0 - 8000.0 / 18000.0) + 1000.0 * (1.0 - (8000.0 - 4000.0 / 1.8) / (18000.0 - 4000.0 / 1.8))) o.DamageBy.["Swing (hit)"]
-        // an enemy without armour to speak of is fully broken at once: +20% from the second hit on
+        // an enemy without armour to speak of is fully broken at once: +25% from the second hit on
         let bare = { boss 1e9 with Mods = [ Mod.base' Armour 1.0 ] }
         let broken = Sim.run (Fight.single bare (Actor.make "Player" [ Mod.base' (Named "ArmourBreakOfPhysical") 100.0 ] [ swing ]) 3.5) 1u
         let first = 1000.0 * (1.0 - 1.0 / 10001.0)
-        near (first + 2.0 * 1200.0) broken.DamageBy.["Swing (hit)"])
+        near (first + 2.0 * 1250.0) broken.DamageBy.["Swing (hit)"])
 
     test "rage: gained on hits, 1% more attack damage each, lost after 4 s without gaining" (fun () ->
         let swing = { Skill.make "Swing" [ Attack; Melee ] with BaseDamage = Map.ofList [ Physical, Range.fixedAt 100.0 ]; BaseCrit = 0.0 }
@@ -1158,18 +1158,19 @@ let main _ =
     test "named effects: stats grant them by rule, with the game's numbers" (fun () ->
         let sheet (mods: Mod list) : CharacterSheet =
             { Mods = mods; MainHand = None; Weapons = []; ItemDefences = []; Level = 1; ClassName = ""; ManaFlask = None; LifeFlask = None; Coverage = Coverage.empty }
-        // Withered on hit: 5% increased chaos damage taken per stack, up to 10
+        // Withered on hit: 5% increased damage over time taken per stack, up to 10 (1.0; chaos damage
+        // taken before): the hits themselves deal no more
         let chaos = { Skill.make "Bolt" [ Spell; Tag "Chaos" ] with BaseDamage = Map.ofList [ Chaos, Range.fixedAt 100.0 ]; BaseCrit = 0.0 }
         let rules = Behaviours.keywordRules (sheet [ Mod.base' (Named "Rule:OnHit:Withered:4") 100.0 ]) [ chaos ]
         equal 1 rules.Length
         let o = Sim.run (Fight.single (boss 1e9) { Actor.make "Player" [] [ chaos ] with Rules = rules } 12.5) 1u
-        // hits at 1..12 s with 0, 1, ... 10, 10 stacks
-        near (100.0 * (12.0 + 0.05 * (0.0 + 1.0 + 2.0 + 3.0 + 4.0 + 5.0 + 6.0 + 7.0 + 8.0 + 9.0 + 10.0 + 10.0))) o.DamageBy.["Bolt (hit)"]
+        // hits at 1..12 s
+        near (100.0 * 12.0) o.DamageBy.["Bolt (hit)"]
         // "You have Unholy Might": 30% of damage as extra chaos
         let um = Behaviours.keywordMods (sheet [ Mod.flag (Named "Has:UnholyMight") ])
         near 30.0 (Mods.sumBase Ctx.empty [ GainAs(Fire, Chaos) ] (ModDb.ofList um))
-        // Critical Weakness: +0.5% crit chance per stack on the enemy
-        near 5.0 (Mods.sumBase { Ctx.empty with EnemyStatus = Map.ofList [ "CriticalWeakness", 10 ] } [ CritChance ] (ModDb.ofList um)))
+        // Critical Weakness: +1% to total crit chance per stack on the enemy
+        near 10.0 (Mods.sumBase { Ctx.empty with EnemyStatus = Map.ofList [ "CriticalWeakness", 10 ] } [ Named "TotalCritChance" ] (ModDb.ofList um)))
 
     test "what the attacker does to the enemy: lowered resistance, increased damage taken, faster ailments" (fun () ->
         let frozenRes = Mod.base' (Named "EnemyResist:Cold") -20.0 |> Mod.whenever (EnemyHas "Frozen")

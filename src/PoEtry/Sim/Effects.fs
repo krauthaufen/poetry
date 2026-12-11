@@ -109,9 +109,9 @@ let expose (actor: Actor) (t: string) (dt: DamageType) amount duration (w: World
         if amount * k >= current then addDebuff t name duration 1 [ Mod.base' (Resist dt) (-amount * k) ] w else w
     | _ -> w
 
-/// How far a ground surface reaches now ("gain X% increased Area of Effect per second, up to
-/// a maximum of Y%": the radius grows with the root of the area), and where it is.
-let groundRadius (g: Ground) (age: float) = g.Radius * sqrt (1.0 + min g.GrowMax (g.GrowPerSecond * age) / 100.0)
+/// How far a ground surface reaches now ("Gains X% more Radius per second, up to a maximum of
+/// Y%"; before 1.0 it was area, and the radius grew with its root), and where it is.
+let groundRadius (g: Ground) (age: float) = g.Radius * (1.0 + min g.GrowMax (g.GrowPerSecond * age) / 100.0)
 let groundCentre (g: Ground) (from: Vec) (towards: Vec) (age: float) =
     if g.Speed <= 0.0 then towards
     else

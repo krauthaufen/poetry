@@ -174,7 +174,10 @@ module Behaviours =
                 let stat k = raw |> List.filter (fun (s, _) -> s = k) |> List.sumBy snd
                 let lo, hi = stat "arctic_armour_minimum_added_cold_damage_per_stack", stat "arctic_armour_maximum_added_cold_damage_per_stack"
                 let most, every = int (stat "maximum_number_of_arctic_armour_stationary_stacks"), stat "base_active_skill_buff_stack_gain_frequency_ms" / 1000.0
-                if hi <= 0.0 || most <= 0 || every <= 0.0 then None
+                // 1.0: the burst is the gem's own spell damage ("spell_minimum_base_cold_damage"), the
+                // same for however many stages are held; before, it was added damage per stage
+                let flat = hi <= 0.0 && stat "spell_maximum_base_cold_damage" > 0.0
+                if (hi <= 0.0 && not flat) || most <= 0 || every <= 0.0 then None
                 else
                     let built =
                         match Gems.skill db mods (Gems.chooseWeapon db gem.Name sheet.Weapons) setup with
@@ -186,14 +189,14 @@ module Behaviours =
                         { built with
                             Name = name
                             Tags = (built.Tags.Add Spell).Add Triggered
-                            BaseDamage = Map.empty
+                            BaseDamage = (if flat then built.BaseDamage else Map.empty)
                             AddedDamageEffectiveness = 1.0
                             Cost = 0.0
                             Cooldown = None
                             Parts = []
                             Hits = [ 1.0, 1.0 ]
                             Delivery = Single
-                            Mods = built.Mods @ [ perStage (Mod.base' (AddedMin Cold) lo); perStage (Mod.base' (AddedMax Cold) hi) ] }
+                            Mods = built.Mods @ (if flat then [] else [ perStage (Mod.base' (AddedMin Cold) lo); perStage (Mod.base' (AddedMax Cold) hi) ]) }
                     Some(
                         skill,
                         [ { Hook = WhenHitMelee; Filter = AnySkill; Chance = 100.0; Reaction = IfBuff(stage, TriggerSkill name) }
@@ -724,7 +727,9 @@ module Behaviours =
             (raw |> List.sumBy (fun (k, v) -> if k = "curse_delay_duration_ms" then v / 1000.0 else 0.0))
             * max 0.0 (Mods.mult ctx [ Named "CurseDelay" ] all)
 
-    /// Impending Doom: "trigger an explosion when the curse ends". Recasting a curse on an enemy
+    /// Imminent Doom (before 1.0: Impending Doom, which now triggers when a Cursed target dies and
+    /// is not played): "Trigger Doom Blast when Curses from Supported Skills are removed".
+    /// Recasting a curse on an enemy
     /// that has it ends the old one, so every cast onto a cursed enemy triggers Doom Blast (the
     /// support's granted skill, at the curse gem's level, with the group's supports). A curse
     /// running out on its own is not modelled. Returns the skill and the rule.
@@ -732,7 +737,7 @@ module Behaviours =
         setup.Supports
         |> List.tryPick (fun (name, _) ->
             match Gems.data db name, Map.tryFind name db.Gems with
-            | Some sd, Some gd when sd.StatSets |> List.exists (fun st -> st.Stats |> List.contains "trigger_vicious_hex_explosion_when_curse_ends") ->
+            | Some sd, Some gd when sd.StatSets |> List.exists (fun st -> st.Stats |> List.contains "trigger_doom_blast_when_curse_is_removed") ->
                 gd.AdditionalEffects |> List.tryPick (fun id -> if Map.containsKey id db.Skills then Some id else None)
             | _ -> None)
         |> Option.bind (fun blastId ->
@@ -908,7 +913,7 @@ module Behaviours =
                   Mod.more (Damage AllDamage) (stat "triskelion_cascade_next_skill_damage_+%_final")
                   Mod.more AreaOfEffect (stat "triskelion_cascade_next_skill_area_of_effect_+%_final") ]
                 |> List.map cascadable
-            [ { Hook = OnUse; Filter = Called skill.Name; Chance = 100.0; Reaction = GrantBuff(skill.Name + " buff", stat "base_skill_effect_duration" / 1000.0, 1, mods) } ]
+            [ { Hook = OnUse; Filter = Called skill.Name; Chance = 100.0; Reaction = GrantBuff(skill.Name + " buff", (stat "base_skill_effect_duration" + stat "base_osm_duration") / 1000.0, 1, mods) } ]
         | _ -> []
 
     /// Skills that empower the attacks that follow:
@@ -1207,7 +1212,8 @@ module Behaviours =
         | "ArcaneSurge" -> 1, [ Mod.inc Speed (15.0 * eff "ArcaneSurgeEffect") |> Mod.whenever (SkillIs Spell) ]
         | "UnholyMight" -> 1, [ for t in DamageType.all -> Mod.base' (GainAs(t, Chaos)) (30.0 * eff "UnholyMightMagnitude") ]
         | "Tailwind" -> 10, [ Mod.inc Speed (2.0 * eff "TailwindEffect") ]
-        | "Withered" -> 10, [ Mod.inc (DamageTaken(OfType Chaos)) (5.0 * eff "WitheredMagnitude") ]
+        // "Withered applies 5% increased Damage Over Time Taken" (before 1.0: Chaos damage taken)
+        | "Withered" -> 10, [ Mod.inc DotTaken (5.0 * eff "WitheredMagnitude") ]
         | _ -> 1, []
         |> fun (n, ms) -> n, ms |> List.map (Mod.from name)
 
@@ -1229,7 +1235,7 @@ module Behaviours =
               let stat = if Mods.flag Ctx.empty (Named "ArcaneSurgeRegenToLife") db then LifeRegen else ManaRegen
               yield Mod.more stat (Constants.arcaneSurgeRegen * Mods.inc Ctx.empty [ Named "ArcaneSurgeEffect" ] db) |> Mod.whenever (WhileBuff "ArcaneSurge") |> Mod.from "Arcane Surge" ]
         @ [ Mod.inc Evasion (10.0 * Mods.inc Ctx.empty [ Named "TailwindEffect" ] db) |> Mod.whenever (PerStack("Tailwind", 1.0)) |> Mod.from "Tailwind"
-            Mod.base' CritChance 0.5 |> Mod.whenever (PerEnemyStack("CriticalWeakness", 1.0)) |> Mod.from "Critical Weakness" ]
+            Mod.base' (Named "TotalCritChance") Constants.criticalWeaknessChance |> Mod.whenever (PerEnemyStack("CriticalWeakness", 1.0)) |> Mod.from "Critical Weakness" ]
 
     /// Named effects the character has all the time ("Onslaught", "You have Arcane Surge" with
     /// no condition): the state by its name is there for the whole fight, and nothing gives
@@ -1417,7 +1423,7 @@ module Behaviours =
     /// steady N stacks (at most 20) on every enemy.
     let criticalWeaknessAura (sheet: CharacterSheet) : (string * int * Mod list) list =
         let n = Mods.sumBase Ctx.empty [ Named "CriticalWeaknessAura" ] (ModDb.ofList sheet.Mods)
-        if n > 0.0 then [ "CriticalWeakness", min 20 (int n), [] ] else []
+        if n > 0.0 then [ "CriticalWeakness", min Constants.criticalWeaknessStacks (int n), [] ] else []
 
     /// Withering Presence: "Withers enemies in your Presence every N seconds" for its duration:
     /// a steady number of Withered stacks (duration / interval, at most 10) on every enemy.
@@ -1448,7 +1454,7 @@ module Behaviours =
             let raw = Gems.rawStats db charMods { Gem = gem.Name; Level = gem.Level; Quality = gem.Quality; StatSet = 1; Supports = [] }
             let sum id = raw |> List.filter (fun (k, _) -> k = id) |> List.sumBy snd
             let every, lasts = sum "critical_chance_against_aura_apply_brittle_every_x_ms", sum "base_skill_effect_duration"
-            if every > 0.0 && lasts > 0.0 then Some [ "CriticalWeakness", min 20 (int (ceil (lasts / every))), [] ] else None)
+            if every > 0.0 && lasts > 0.0 then Some [ "CriticalWeakness", min Constants.criticalWeaknessStacks (int (ceil (lasts / every))), [] ] else None)
         |> Option.defaultValue []
 
     /// "Intimidate is a Debuff that inflicts 10% increased damage taken and 10% reduced damage
@@ -1663,7 +1669,7 @@ module Behaviours =
     /// "Enemies in Jagged Ground you create take X% increased Damage". A patch lies where the
     /// skill struck: the enemies its hits reach are in it, and are taken to stay in it for its
     /// time (the debuff "Jagged Ground" on each). What makes one:
-    /// - a skill of its own ("can_create_jagged_ground" with a duration: Earthquake): every use;
+    /// - a skill of its own ("can_create_jagged_ground": Earthquake): every use;
     /// - Jagged Ground I: "Supported Skills will consume Endurance Charges on use to create
     ///   Jagged Ground": a use that has a charge to take;
     /// - Jagged Ground II: "Aftershocks caused by Supported Slam Skills always create patches":
@@ -1673,7 +1679,10 @@ module Behaviours =
         let raw = Gems.rawStats db charMods setup
         let sum id = raw |> List.filter (fun (k, _) -> k = id) |> List.sumBy snd
         let has id = raw |> List.exists (fun (k, v) -> k = id && v <> 0.0)
-        let ms = sum "support_jagged_ground_base_duration_ms" + sum "skill_jagged_ground_base_duration_ms" + sum "jagged_ground_duration_ms"
+        let given = sum "support_jagged_ground_base_duration_ms" + sum "skill_jagged_ground_base_duration_ms" + sum "jagged_ground_duration_ms"
+        // "Jagged Ground has a base duration of 4 seconds, unless specified otherwise" (1.0: Earthquake
+        // no longer carries a duration of its own; the game constant JaggedGroundBaseDurationMs)
+        let ms = if given > 0.0 then given elif has "can_create_jagged_ground" then Map.find "JaggedGroundBaseDurationMs" Tables.gameConstants else 0.0
         if ms <= 0.0 || has "cannot_create_jagged_ground" then []
         else
             let ctx = { Ctx.empty with SkillTags = skill.Tags; SkillName = skill.Name }
@@ -1690,7 +1699,7 @@ module Behaviours =
                 [ { Hook = OnUse; Filter = Called skill.Name; Chance = 100.0; Reaction = RemoveBuff ready }
                   { Hook = OnUse; Filter = Called skill.Name; Chance = 100.0; Reaction = SpendStack("EnduranceCharge", SetStacks(ready, 1)) } ]
                 @ onHit (IfBuff(ready, debuff))
-            elif has "can_create_jagged_ground" && sum "skill_jagged_ground_base_duration_ms" > 0.0 then onHit debuff
+            elif has "can_create_jagged_ground" then onHit debuff
             else []
 
     /// Combat Frenzy: "While active, grants you a Frenzy Charge when you Freeze, Electrocute or

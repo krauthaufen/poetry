@@ -650,7 +650,6 @@ module StatMap =
         | "wind_skills_count_as_empowered_by_chilled_ground" -> one (Mod.flag (Named "WindBoost:Cold"))
         | "wind_skills_count_as_empowered_by_ignited_ground" -> one (Mod.flag (Named "WindBoost:Fire"))
         | "wind_skills_count_as_empowered_by_shocked_ground" -> one (Mod.flag (Named "WindBoost:Lightning"))
-        | "wind_skills_can_be_empowered_by_multiple_elements" -> one (Mod.flag (Named "WindBoostMultiple"))
         | "critical_strike_multiplier_with_dagger_+" -> one (Mod.inc CritBonus v |> Mod.whenever (SkillIs Dagger))
         | "damage_+%_with_invocated_spells" -> one (Mod.inc (Damage AllDamage) v |> Mod.whenever (SkillIs Spell) |> Mod.whenever (SkillIs Triggered))
         | "cannot_be_blinded" | "you_cannot_be_hindered" | "weapon_swap_speed_+%" -> Some Structural
@@ -669,7 +668,7 @@ module StatMap =
         | "melee_range_+" | "skill_can_fire_wand_projectiles" | "base_skill_can_be_blocked" | "projectiles_not_offset"
         | "skill_does_not_pathfind" | "skill_disabled_unless_cloned" | "projectiles_fire_at_ground" | "skill_cannot_be_stunned"
         | "skill_cannot_be_knocked_back" | "skill_cannot_be_frozen" | "skill_cannot_be_electrocuted" | "skill_cannot_be_interrupted"
-        | "skill_used_by_totem" | "skill_is_deploy_skill" | "skill_is_command" | "minions_do_not_move_to_skill_target"
+        | "skill_used_by_totem" | "skill_is_command" | "minions_do_not_move_to_skill_target"
         | "melee_defer_damage_prediction" | "action_do_not_face_target" | "usable_with_talisman" | "ignores_proximity_shield"
         | "disable_quadruped_head_control" | "ballistic_projectiles_always_bounce" | "range_backflip_conditional_distance"
         | "channel_start_lock_cancelling_of_attack_time_%" | "base_skill_enabled_while_mounted" | "support_double_barrel_number_of_crossbow_bolts_+"
@@ -783,9 +782,12 @@ module StatMap =
         | "+1_spirit_per_X_energy_shield_on_body_armour" -> one (Mod.base' (Named "SpiritPerBodyES") v)
         | "+1_spirit_per_X_evasion_rating_on_body_armour" -> one (Mod.base' (Named "SpiritPerBodyEvasion") v)
         | "max_life_%_as_spirit" -> one (Mod.base' (Named "SpiritFromLife") v)
-        // Spell damage for Spirit: "increased Spell Damage while on full Energy Shield while a Supported Skill is active"
-        | "support_spell_damage_spirit_cost_spell_damage_+%_on_full_energy_shield" ->
-            one (Mod.inc (Damage AllDamage) v |> Mod.whenever (SkillIs Spell) |> Mod.whenever (WhileBuff "FullEnergyShield"))
+        // 1.0: "You have Mysticism while on full Energy Shield while a Supported Skill is active"
+        // (Mysticism: 15% more Spell Damage, GameConstants MysticismBuffMoreSpellDamage, and "Spells
+        // have Mana costs Converted to Energy Shield costs"; it lingers for skill_mysticism_lingers_x_ms).
+        // Before 1.0 the support gave plain increased Spell Damage on full Energy Shield. Energy
+        // Shield costs have no model yet.
+        | "you_have_mysticism_while_on_full_energy_shield" | "skill_mysticism_lingers_x_ms" | "skill_mysticism_effect_+%" -> Some(Unsimulated "Mysticism")
         // Darkness (see Defence, takeDamage)
         | "old_darkness_per_level" -> one (Mod.base' (Named "DarknessPerLevel") v)
         // "Gain X% of Damage as Extra Chaos Damage per 20 Unreserved Darkness" (Engine.syncDarkness)
@@ -1067,15 +1069,14 @@ module StatMap =
               "wardbound_minions_summon_minion_for_every_X_runic_ward_spent"; "wardbound_minion_maximum_number_of_casts"
               // Behaviours.warcry, curseDelay, impendingDoom, useRules (a skill's exposure)
               "seismic_cry_slam_skill_additional_aftershocks"; "warcry_empowers_per_X_monster_power"; "warcry_empowers_per_X_monster_power_mp_cap"
-              "curse_delay_duration_ms"; "trigger_doom_blast_when_target_is_killed"
+              "curse_delay_duration_ms"; "trigger_doom_blast_when_curse_is_removed"
               "active_skill_all_elemental_exposure_magnitude"; "active_skill_all_elemental_exposure_compounding_magnitude"
               "active_skill_all_elemental_exposure_compounding_magnitude_cap"
               // Behaviours.spiritUses: what a gem reserves (Blasphemy per curse, the first minions
               // free, life in place of Spirit); summons: a Raging Spirit per so much radius;
               // ancestralSpirits: that a totem has its Ancestral Spirits
               "blasphemy_base_spirit_reservation_per_socketed_curse"; "first_X_minions_have_0_base_spirit_reservation"
-              "skill_reserves_X_life_permyriad_per_spirit_instead_of_spirit"; "skill_raging_spirit_per_x_radius"
-              "totem_has_ancestral_warrior_spirit" ]
+              "skill_reserves_X_life_permyriad_per_spirit_instead_of_spirit"; "skill_raging_spirit_per_x_radius" ]
 
     let private explicit (id: string) (v: float) : Meaning option =
         let one m = Some(Mods [ m ])
@@ -1331,11 +1332,10 @@ module StatMap =
         | "energy_generated_+%_if_crit_recently" -> one (Mod.inc (Named "EnergyGenerated") v |> Mod.whenever (WhileBuff "CritRecently"))
         | "elemental_penetration_can_go_down_to_override" -> one (Mod.base' (Named "PenetrationFloor") v)
         // ---- keystones ----
-        // "30% less Critical Damage Bonus when on Full Life, 30% more when on Low Life"
-        | "keystone_pain_attunement" ->
-            Some(Mods [ Mod.more CritBonus (-(abs v)) |> Mod.whenever (WhileBuff "FullLife"); Mod.more CritBonus (abs v) |> Mod.whenever (WhileBuff "LowLife") ])
-        // despite its name a plain "X% more Critical Damage Bonus" (Grinning Immolation)
-        | "pain_attunement_keystone_critical_strike_multiplier_+%_final" -> one (Mod.more CritBonus v)
+        // 1.0: "Deal 20% more Damage for 8 seconds when you are Hit by an Enemy when on Low Life",
+        // "Hits against you have 50% more Critical Damage Bonus" (before: 30% less Critical Damage
+        // Bonus on Full Life, 30% more on Low Life). The new rule has no model yet.
+        | "keystone_pain_attunement" -> Some(Unsimulated "Pain Attunement")
         | "keystone_zealots_oath" -> Some(Mods [ Mod.flag (Named "RegenESInsteadOfLife"); Mod.flag (Named "NoESRecharge") ])
         | "keystone_iron_reflexes" -> one (Mod.flag (Named "EvasionToArmour"))
         // Affinity: "Gain Power Charges instead of Frenzy Charges, Frenzy Charges instead of
@@ -1639,7 +1639,14 @@ module StatMap =
         | "skill_overwhelming_pressure_aura_enemy_stun_threshold_+%_final" -> one (Mod.more (Named "EnemyAura:PoiseThreshold") v)
         | "damage_over_time_+%" -> one (Mod.inc (Named "DotDamage") v)
         | "damage_over_time_+%_final" -> one (Mod.more (Named "DotDamage") v)
-        | "base_skill_effect_duration" | "spell_damage_modifiers_apply_to_skill_dot" -> Some Structural
+        // (base_osm_duration: 1.0's name of the duration of a skill that readies the next one: Barrage, Unleash...)
+        | "base_skill_effect_duration" | "base_osm_duration" | "spell_damage_modifiers_apply_to_skill_dot" -> Some Structural
+        // Impending Doom in 1.0: "Trigger Doom Blast when targets Cursed by Supported Skills are
+        // killed" (before: when the Curse expires, which is Imminent Doom's now, Behaviours.impendingDoom)
+        | "trigger_doom_blast_when_target_is_killed" -> Some(Unsimulated "Doom Blast when a Cursed target is killed")
+        // Imminent Doom: "Doom Blast Trigger has up to 0.4 seconds delay"
+        | "vicious_hex_explosion_delay_ms_maximum" -> Some(Unsimulated "Doom Blast's delay")
+        | "support_impending_doom_curse_duration_+%_final" -> one (Mod.more (Named "CurseDuration") v)
         | "global_always_hit" | "always_hit" -> one (Mod.override' HitChance 100.0)
         | "cannot_be_light_stunned" -> one (Mod.base' (Named "AvoidStun") 100.0)
         | "accuracy_rating_is_doubled" -> one (Mod.more (Named "Accuracy") 100.0)
@@ -1688,10 +1695,9 @@ module StatMap =
         | "witchhunter_chance_to_explode_enemies_for_100%_of_life_as_physical" -> one (Mod.base' (Named "ExplodeOnKill:Any") v)
         // "Warcries Explode Corpses dealing X% of their Life as Physical Damage"
         | "corpses_in_your_area_of_effect_explode_dealing_%_maximum_life_physical_damage_on_warcry" -> one (Mod.base' (Named "WarcryExplodesCorpses") v)
-        // Herald of Blood's explosion: "partially based on their accumulated Blood Loss", "has a
-        // chance to Aggravate Bleeding" (the explosion itself is played, Behaviours.heralds)
+        // Herald of Blood's explosion: "partially based on their accumulated Blood Loss" (the
+        // explosion itself is played, Behaviours.heralds; 1.0 took its chance to Aggravate Bleeding away)
         | "skill_herald_bleeding_enemies_explode_for_%_blood_loss_as_unscalable_physical_damage" -> Some(Unsimulated "blood loss")
-        | "skill_herald_of_blood_explosion_aggravate_bleeding_chance_%" -> Some(Unsimulated "aggravating bleeding")
         // Herald of Plague: "killing a Poisoned enemy spreads its Poison to other nearby enemies,
         // and has a chance to also Hinder them"
         | "herald_of_agony_poison_spread_on_kill_radius_base_magnitude_to_grant" | "hinder_chance_%_on_spreading_poioson" -> Some Structural

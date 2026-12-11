@@ -369,28 +369,31 @@ module Gems =
     let private descriptiveTypes =
         // (Travel, Jumping, Movement: the skill moves the player, who stands in a fight, see
         // RULES.md "The player stands"; its hit is played where it lands)
-        set [ "Travel"; "Jumping"; "Movement"; "Triggerable"; "Totemable"; "Trappable"; "Mineable"; "Multicastable"; "Unleashable"; "UsableWhileMoving"; "Cascadable"
-              "Barrageable"; "MirageArcherCanUse"; "AttackInPlace"; "AttackInPlaceIsDefault"; "Damage"; "UsableWhileShapeshifted"
+        // (1.0: Damage is called Hit, MeleeSingleTarget Strike, Triggers TriggersOtherSkill,
+        // RequiresShield ShieldSkill; Trappable, Mineable, CanHaveMultipleOngoingSkillInstances,
+        // SingleLevelSkill, SummonsAttackTotem, ManualCooldownConsumption, ModifiesNextSkill are gone)
+        set [ "Travel"; "Jumping"; "Movement"; "Triggerable"; "Totemable"; "Multicastable"; "Unleashable"; "UsableWhileMoving"; "Cascadable"
+              "Barrageable"; "MirageArcherCanUse"; "AttackInPlace"; "AttackInPlaceIsDefault"; "Hit"; "UsableWhileShapeshifted"
               "UsableWhileMounted"; "NoAttackOrCastTime"; "ProjectileSpeed"; "ProjectileNumber"; "ProjectilesFromUser"; "RangedAttack"
-              "MeleeSingleTarget"; "AreaSpell"; "CanCancelActions"; "UseGlobalStats"; "GamepadDeflectable"; "SingleLevelSkill"
+              "AreaSpell"; "CanCancelActions"; "UseGlobalStats"; "GamepadDeflectable"
               "InstantNoRepeatWhenHeld"; "InstantShiftAttackForLeftMouse"; "GamepadDoNotForceSkillAtLocation"
               "GamepadDoNotChannelSkillAtLocation"; "ToggleSpawnedObjectTargetable_DefaultOn"; "ToggleSpawnedObjectTargetable_DefaultOff"
               "PersistentShowsCastTime"; "ReserveInAllSets"; "MultipleReservation"; "HasReservation"; "ReservesManually"; "OngoingSkill"
               "SkillGrantedBySupport"; "NonWeaponAttack"; "Invokable"; "CannotSpiritStrike"; "CannotTerrainChain"; "CannotChain"
               "ProjectileNoCollision"; "GroundTargetedProjectile"; "SingleMainProjectile"; "ProjectilesNumberModifiersNotApplied"
-              "CanHaveMultipleOngoingSkillInstances"; "AffectedByCooldownRate"; "TotemCastsAlone"; "UsedByTotem"; "UsedByProxy"
+              "AffectedByCooldownRate"; "TotemCastsAlone"; "UsedByTotem"; "UsedByProxy"
               "UsedByClone"; "Bow"; "Spear"; "CrossbowSkill"; "Wind"; "Nature"; "Necrotic"; "Bear"; "Wolf"; "Wyvern"; "Palm" ]
 
     /// Skill types the simulator acts on (see RULES.md for how far each goes).
     let private modelledTypes =
         set [ "Attack"; "Spell"; "Melee"; "Projectile"; "Area"; "Duration"; "Nova"; "Slam"; "Strike"; "Chains"; "Triggered"
               "Fire"; "Cold"; "Lightning"; "Chaos"; "Physical"; "Cooldown"; "Instant"; "Buff"; "Persistent"; "Aura"; "Herald"
-              "Meta"; "Invocation"; "Triggers"; "InbuiltTrigger"; "GeneratesEnergy"; "ConsumesCharges"; "RequiresCharges"
+              "Meta"; "Invocation"; "TriggersOtherSkill"; "InbuiltTrigger"; "GeneratesEnergy"; "ConsumesCharges"; "RequiresCharges"
               "SkillConsumesPowerChargesOnUse"; "HasUsageCondition"; "AppliesCurse"; "Curse"; "Mark"; "Limit"
-              "CreatesMinion"; "Minion"; "Companion"; "CreatesCompanion"; "SummonsTotem"; "SummonsAttackTotem"; "Totem"
+              "CreatesMinion"; "Minion"; "Companion"; "CreatesCompanion"; "SummonsTotem"; "Totem"
               "GeneratesInfusion"; "GeneratesRemnants"; "DamageOverTime"; "Grenade"; "Plant"; "Storm"
               "SkillConsumesFrenzyChargesOnUse"; "SkillConsumesEnduranceChargesOnUse"; "Sustained"; "Shapeshift"; "Channel"; "Rain"
-              "CrossbowAmmoSkill"; "GainsStages"; "RequiresShield"; "Warcry"
+              "CrossbowAmmoSkill"; "GainsStages"; "ShieldSkill"; "Warcry"
               "CommandableMinion"; "MinionsAreUndamagable"; "TargetsDestructibleCorpses"; "IceCrystal"; "Wall"; "Detonator"
               "GeneratesCharges"; "ComboStacking" ]
 
@@ -410,10 +413,9 @@ module Gems =
               "SkillConsumesShock", [ "Primal Strikes"; "Siphoning Strike"; "Shockchain Arrow" ]
               "SkillConsumesFreeze", [ "Fragmentation Rounds"; "Glacial Cascade"; "Icestorm"; "Snipe" ]
               "SkillConsumesBleeding", [ "Blood Hunt"; "Herald of Blood" ]
-              // "Tempest Bell": the bell stands for its number of hits; "Flame Breath", "Tempest
-              // Bell": when the cooldown starts
+              // "Tempest Bell": the bell stands for its number of hits (1.0 has no skill type any
+              // more for when a cooldown starts, was ManualCooldownConsumption)
               "ObjectDurability", [ "Tempest Bell" ]
-              "ManualCooldownConsumption", [ "Flame Breath"; "Tempest Bell"; "Demon Form" ]
               // "What empowered attacks get", "Ice-Tipped Arrows", "Triskelion": the next attacks are empowered
               "EmpowersOtherSkill", [ "Seismic Cry"; "Infernal Cry"; "Ancestral Cry"; "Fortifying Cry"; "Ice-Tipped Arrows"; "Triskelion Cascade" ]
               // "Entangle", "More parts of one use", "Detonation": the fissure is the skill's own part
@@ -1024,7 +1026,8 @@ module Gems =
                 | Some v when v > 0.0 -> Some(t, v / 60.0)
                 | _ -> None)
             |> Map.ofList
-          Duration = (statOf "base_skill_effect_duration" |> Option.defaultValue 0.0) / 1000.0
+          // (base_osm_duration: what 1.0 calls the duration of a skill that readies the next one)
+          Duration = (statOf "base_skill_effect_duration" |> Option.orElse (statOf "base_osm_duration") |> Option.defaultValue 0.0) / 1000.0
           Clip = 0
           ReloadTime = 0.0
           CostPerSecond = (gemLevel |> Option.bind (fun l -> l.ManaPerMinute) |> Option.defaultValue 0.0) / 60.0 },
@@ -1081,14 +1084,18 @@ module Gems =
         match skillOfGemFor db setup.Gem weapon with
         | None -> Error(sprintf "unknown gem %s" setup.Gem)
         | Some ammo when ammo.Types.Contains "CrossbowAmmoSkill" ->
-            // A crossbow gem grants "Load X" (bolts per load, the cost) and the shot itself
+            // A crossbow gem grants "Load X" (bolts per load) and the shot itself
             // (gems.json additionalGrantedEffectId1): the shot is what is used, the load is
-            // its ammunition. Reloading takes the weapon's reload time.
+            // its ammunition. Reloading takes the weapon's reload time. Since 1.0 the cost is the
+            // shot's and paid with every shot; before, it was the load's and paid per load.
             match shotOf db setup.Gem with
             | None -> Error(sprintf "%s has no shot skill" setup.Gem)
             | Some shot ->
-                let shot = { shot with Levels = shot.Levels |> Map.map (fun lvl l -> { l with ManaCost = Map.tryFind lvl ammo.Levels |> Option.bind (fun a -> a.ManaCost) }) }
+                let loadCost lvl = Map.tryFind lvl ammo.Levels |> Option.bind (fun a -> a.ManaCost)
+                let perShot = ammo.Levels |> Map.forall (fun _ a -> a.ManaCost.IsNone)
+                let shot = if perShot then shot else { shot with Levels = shot.Levels |> Map.map (fun lvl l -> { l with ManaCost = loadCost lvl }) }
                 skillFromData db characterMods weapon setup shot
+                |> Result.map (fun (s, cov) -> (if perShot then { s with Mods = Mod.flag (Named "CostPerShot") :: s.Mods } else s), cov)
                 |> Result.map (fun (s, cov) ->
                     let supportBolts =
                         setup.Supports |> List.sumBy (fun (name, lvl) ->

@@ -555,6 +555,7 @@ module Flat =
     let private qCritBase = site MSkill Base [ CritChance ]
     let private qCritMult = siteMult MSkill [ CritChance ]
     let private qMaxCrit = site MSkill Base (named "MaxCritChance")
+    let private qTotalCrit = site MSkill Base (named "TotalCritChance")
     let private qLuckyCrit = site MSkill Flag (named "LuckyCrit")
     let private qInevitable = site MSkill Flag (named "InevitableCrits")
     let private qBifurcate = site MSkill Flag (named "BifurcateCrits")
@@ -5456,7 +5457,7 @@ module Flat =
         // (a skill with a window: the cost is for opening it)
         let ownCost =
             if info.WindowSecs > 0.0 then (if windowShut s info then skill.Cost else 0.0)
-            elif skill.Clip > 0 && not (at s.A.LoadDue sid) then 0.0 else skill.Cost
+            elif skill.Clip > 0 && not (at s.A.LoadDue sid) && not (skill.Mods |> List.exists (fun m -> m.Stat = Named "CostPerShot")) then 0.0 else skill.Cost
         let ownCost =
             if skill.CostPerSecond <= 0.0 then ownCost
             else
@@ -5956,7 +5957,7 @@ module Flat =
         if ev.Found then v
         else
             let baseCrit = info.Skill.BaseCrit + sumQ ev qCritBase
-            let chance = min 100.0 (max 0.0 (baseCrit * multQ ev qCritMult))
+            let chance = min 100.0 (max 0.0 (baseCrit * multQ ev qCritMult + sumQ ev qTotalCrit))
             let cap = sumQ ev qMaxCrit
             let chance = if cap > 0.0 then min cap chance else chance
             if flagQ ev qLuckyCrit then 100.0 - (100.0 - chance) * (100.0 - chance) / 100.0 else chance

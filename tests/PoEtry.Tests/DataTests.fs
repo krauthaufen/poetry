@@ -57,10 +57,10 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
             + "Adds 10 to 20 Physical Damage\n40% increased Physical Damage\n15% increased Attack Speed\n30% increased Fire Damage\n"
         let p = Items.parse db.Value item
         let w = p.Weapon.Value
-        // Plated Mace: 18-38 physical, 1.4 APS, 5% crit; quality multiplies the increased damage
-        near ((18.0 + 10.0) * 1.4 * 1.2) w.Damage.[Physical].Min
-        near ((38.0 + 20.0) * 1.4 * 1.2) w.Damage.[Physical].Max
-        near (1.4 * 1.15) w.AttacksPerSecond
+        // Plated Mace: 17-36 physical, 1.35 APS, 5% crit; quality multiplies the increased damage
+        near ((17.0 + 10.0) * 1.4 * 1.2) w.Damage.[Physical].Min
+        near ((36.0 + 20.0) * 1.4 * 1.2) w.Damage.[Physical].Max
+        near (1.35 * 1.15) w.AttacksPerSecond
         equal (box [ Mod.inc (Damage(OfType Fire)) 30.0 ]) (box p.Mods))
 
     // ---- the character sheet ----
@@ -279,8 +279,8 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
             equal (box true) (box (Mods.flag own (Named "NoHitDamage") pdb))
             equal (box false) (box (Mods.flag Ctx.empty (Named "NoHitDamage") pdb))
             near 100.0 (Mods.sumBase own [ AilmentChance Poison ] pdb)
-            // "Poison duration is 3 seconds"
-            near 3.0 (Ailments.duration Ctx.empty pdb Poison)
+            // "Poison duration is 4 seconds"
+            near 4.0 (Ailments.duration Ctx.empty pdb Poison)
             // the arrow itself is an ordinary hit
             equal (box false) (box (Mods.flag Ctx.empty (Named "NoHitDamage") (ModDb.ofList s.Mods)))
         | Error e -> failwith e
@@ -398,23 +398,23 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
             equal false (s.Mods |> List.exists (fun m -> match m.Stat with Convert _ -> true | _ -> false))
         | Error e -> failwith e)
 
-    test "Twister: flown at 3 m a second for 3 s; an enemy inside it is hit at most every 0.66 s" (fun () ->
+    test "Twister: flown at 3 m a second for 3 s; an enemy inside it is hit at most every 1 s" (fun () ->
         let spear = (Items.parse db.Value "Rarity: Normal\nHardwood Spear\n--------\n").Weapon
         match Gems.skill db.Value ModDb.empty spear { Gem = "Twister"; Level = 20; Quality = 0; StatSet = 1; Supports = [] } with
         | Ok (s, _) ->
             match s.Delivery with
             | Projectiles p ->
-                equal (30.0, 90.0, 5.0, 0.66, 15.0) (p.Speed, p.Range, p.Passing, p.HitInterval, p.SpreadPerProjectile)
+                equal (30.0, 90.0, 5.0, 1.0, 15.0) (p.Speed, p.Range, p.Passing, p.HitInterval, p.SpreadPerProjectile)
                 let at x size = { EnemyDef.atLevel 83 1e6 with Name = sprintf "e%.0f" x; Position = Vec.make x 0.0; Size = size }
-                // straight through a small enemy 3 m away: it arrives after (30 - 5 - 4) / 30 s and is gone before 0.66 s are over
+                // straight through a small enemy 3 m away: it arrives after (30 - 5 - 4) / 30 s and is gone before 1 s is over
                 let straight = { p with Wander = 0.0 }
                 let hits = Geometry.dwellHits (Rng 1u) [] straight 100.0 1.0 (at 30.0 4.0) [ at 30.0 4.0 ]
                 equal 1 hits.Length
                 near 0.726 (fst hits.Head) // on the server tick (33 ms)
-                // a large one keeps it inside for (2 x 25) / 30 s: three hits, 0.66 s apart
+                // a large one keeps it inside for (2 x 25) / 30 s: two hits, 1 s apart (31 server ticks of 33 ms)
                 let big = Geometry.dwellHits (Rng 1u) [] straight 100.0 1.0 (at 40.0 20.0) [ at 40.0 20.0 ]
-                equal 3 big.Length
-                near 0.66 (fst big.[1] - fst big.[0])
+                equal 2 big.Length
+                near 1.023 (fst big.[1] - fst big.[0])
                 // out of its 9 m reach: nothing
                 equal 0 (Geometry.dwellHits (Rng 1u) [] straight 100.0 1.0 (at 120.0 4.0) [ at 120.0 4.0 ]).Length
             | d -> failwithf "%A" d
@@ -467,7 +467,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
     test "temporary minions: the gem's limit is the size of its pool" (fun () ->
         let raw gem = Gems.rawStats db.Value ModDb.empty { Gem = gem; Level = 20; Quality = 0; StatSet = 1; Supports = [] }
         equal (Some 10) (Behaviours.summonLimit (raw "Raging Spirits"))
-        equal (Some 3) (Behaviours.summonLimit (raw "Ravenous Swarm"))
+        equal (Some 5) (Behaviours.summonLimit (raw "Ravenous Swarm"))
         equal (Some 8) (Behaviours.summonLimit (raw "Azmerian Swarms"))
         equal (Some 10) (Behaviours.summonLimit (raw "Raise Zombie"))
         equal None (Behaviours.summonLimit (raw "Skeletal Warrior")))
@@ -568,19 +568,21 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         | Error e -> failwith e)
 
     test "Charge Regulation's buffs hold while a charge of the kind is held; Arc's infused form" (fun () ->
-        match StatMap.meaning "charge_mastery_skill_speed_+%_with_frenzy_charges" 25.0, StatMap.meaning "charge_mastery_crit_chance_+%_final_with_power_charges" 26.0 with
+        match StatMap.meaning "charge_mastery_skill_speed_+%_with_frenzy_charges" 25.0, StatMap.meaning "charge_mastery_crit_chance_+%_with_power_charges" 30.0 with
         | Mods [ speed ], Mods [ crit ] ->
             let withCharge name = { Ctx.empty with Buffs = Map.ofList [ name, 1 ] }
             near 1.25 (Mods.mult (withCharge "FrenzyCharge") [ Speed ] (ModDb.ofList [ speed ]))
             near 1.0 (Mods.mult Ctx.empty [ Speed ] (ModDb.ofList [ speed ]))
-            near 1.26 (Mods.mult (withCharge "PowerCharge") [ CritChance ] (ModDb.ofList [ crit ]))
+            // 1.0: "30% increased Critical Hit Chance while you have a Power Charge" (was 26% more)
+            equal (box Inc) (box crit.Kind)
+            near 1.3 (Mods.mult (withCharge "PowerCharge") [ CritChance ] (ModDb.ofList [ crit ]))
         | a -> failwithf "%A" a
         let setup = { Gem = "Arc"; Level = 20; Quality = 0; StatSet = 1; Supports = [] }
         match Gems.skill db.Value ModDb.empty None setup, Behaviours.infusedCopy db.Value ModDb.empty None setup with
         | Ok (plain, _), Some (element, infused) ->
             equal "LightningInfusion" element
-            // "200% more damage when Lightning Infused", "Chains 6 additional times"
-            near 3.0 (Mods.mult Ctx.empty [ Damage AllDamage ] (ModDb.ofList infused.Mods) / Mods.mult Ctx.empty [ Damage AllDamage ] (ModDb.ofList plain.Mods))
+            // "100% more damage when Lightning Infused" (200% before 1.0), "Chains 6 additional times"
+            near 2.0 (Mods.mult Ctx.empty [ Damage AllDamage ] (ModDb.ofList infused.Mods) / Mods.mult Ctx.empty [ Damage AllDamage ] (ModDb.ofList plain.Mods))
             match plain.Delivery, infused.Delivery with
             | Projectiles a, Projectiles b -> equal (a.Chains + 6) b.Chains
             | _ -> failwith "Arc is a projectile"
@@ -681,13 +683,13 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         equal (box 0.0) (box (fst (count "Falling Thunder" None))))
 
     test "a radius jewel also counts passives bought with weapon-set points, while that set is in hand" (fun () ->
-        // socket 21984 (the API's jewel 20); Brain Freeze (24721) and Brain Storm (50498) are notables next to it
+        // socket 21984 (the API's jewel 20); Touch of the Grave (7782) and Bone Armour (33229) are notables next to it
         let jewel = "Jewel 20", "Rarity: Rare\nTest Curio\nTime-Lost Sapphire\n--------\nRadius: Large\n--------\nNotable Passive Skills in Radius also grant +10 to Strength"
         let str b = (stats b).Str
         let plain = str blank
-        let withMain = str { blank with Items = [ jewel ]; TreeNodes = [ 21984; 24721; 50498 ] }
-        let withSetOne = str { blank with Items = [ jewel ]; TreeNodes = [ 21984 ]; TreeNodesSet1 = [ 24721; 50498 ] }
-        let withSetTwo = str { blank with Items = [ jewel ]; TreeNodes = [ 21984 ]; TreeNodesSet2 = [ 24721; 50498 ] }
+        let withMain = str { blank with Items = [ jewel ]; TreeNodes = [ 21984; 7782; 33229 ] }
+        let withSetOne = str { blank with Items = [ jewel ]; TreeNodes = [ 21984 ]; TreeNodesSet1 = [ 7782; 33229 ] }
+        let withSetTwo = str { blank with Items = [ jewel ]; TreeNodes = [ 21984 ]; TreeNodesSet2 = [ 7782; 33229 ] }
         near (plain + 20.0) withMain
         near (plain + 20.0) withSetOne
         // the sheet is weapon set one's: set two's passives are not in hand
@@ -757,7 +759,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         equal (box false) (box ((run "Detonate Dead" []).Counts.ContainsKey "uses:Detonate Dead")))
 
     test "low life only where the build keeps itself there; fewer enemies to be surrounded" (fun () ->
-        let bonus = [ "30% increased Damage when on Low Life" ]
+        let bonus = [ "30% increased Damage while on Low Life" ]
         let start b = (Setup.loadWith db.Value treeJson b Options.defaults).Vitals.StartLife
         let shield = item "Helmet" [ "Energy Shield: 100" ]
         // nothing recovers life and the build has a low-life bonus: starts there
@@ -902,7 +904,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         | Ok (s, _) ->
             equal (box "Glacial Bolt") (box s.Name)
             equal (box 1) (box s.Clip)
-            // Alloy Crossbow: reload 0.7 s; the load costs 49 mana at level 20; the shot deals 145% of weapon damage
+            // Alloy Crossbow: reload 0.7 s; a shot costs 49 mana at level 20 (1.0: the shot's cost, paid with every shot); the shot deals 145% of weapon damage
             near 0.7 s.ReloadTime
             near 49.0 s.Cost
             near 1.45 s.BaseMultiplier
@@ -930,16 +932,16 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         let wave = player.Skills |> List.find (fun s -> s.Name = name)
         // level 20: 66% of weapon damage (`ChargedStaffShockwavePlayer` baseMultiplier), a cone of 5 m
         // and 45 degrees, 1.5 m wide where it begins; 80% of physical converted to lightning.
-        // Aegis Quarterstaff 58 to 97: x 0.66 = 38.28 to 64.02, a fifth of it physical
+        // Aegis Quarterstaff 63 to 104: x 0.66 = 41.58 to 68.64, a fifth of it physical
         near 0.66 wave.BaseMultiplier
         equal (box (Cone(50.0, 45.0, 15.0))) (box wave.Delivery)
         equal (box true) (box (wave.Tags.Contains Triggered && wave.Tags.Contains Attack && wave.Tags.Contains Quarterstaff))
         near 0.0 wave.Cost
         let ranges = Hit.ranges (Skill.ctx wave false Map.empty Map.empty) (ModDb.ofList wave.Mods) wave
-        near 7.656 (Map.find Physical ranges).Min
-        near 12.804 (Map.find Physical ranges).Max
-        near 30.624 (Map.find Lightning ranges).Min
-        near 51.216 (Map.find Lightning ranges).Max
+        near 8.316 (Map.find Physical ranges).Min
+        near 13.728 (Map.find Physical ranges).Max
+        near 33.264 (Map.find Lightning ranges).Min
+        near 54.912 (Map.find Lightning ranges).Max
         // the fight starts with the buff up (three charges, 18 s): one shockwave with every Falling
         // Thunder that lands (the last one's slam may come after the fight is over)
         let count (o: Outcome) k = Map.tryFind k o.Counts |> Option.defaultValue 0

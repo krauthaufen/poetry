@@ -51,16 +51,21 @@ module Constants =
         | "rare" -> gc "CullingStrikeRareThreshold"
         | "unique" -> gc "CullingStrikeUniqueThreshold"
         | _ -> gc "CullingStrikeNormalThreshold"
-    /// Armour Break (game keyword text): armour at zero is Fully Broken for 12 seconds, and the
-    /// enemy takes 20% increased physical damage from hits.
+    /// Armour Break (game keyword text): armour at zero is Fully Broken for 15 seconds, and the
+    /// enemy takes 25% increased physical damage from hits (GameConstants BaseBrokenArmourDurationMs).
     /// A leech instance is recovered over this many seconds (keyword text).
     let leechSeconds = 1.0
     /// Player hits: physical damage and melee damage each cause 50% more Heavy Stun buildup,
     /// multiplicative with each other (keyword text).
     let playerPhysicalStunMore = 50.0
     let playerMeleeStunMore = 50.0
-    let armourBreakDuration = 12.0
-    let fullyBrokenArmourTaken = 20.0
+    let armourBreakDuration = gc "BaseBrokenArmourDurationMs" / 1000.0
+    let fullyBrokenArmourTaken = 25.0
+    /// Critical Weakness (keyword text): "+1% to Total Critical Hit Chance" per stack, "up to 10
+    /// times", "each stack lasts for 8 seconds" (GameConstants CriticalWeakness...).
+    let criticalWeaknessChance = gc "CriticalWeaknessTotalCriticalStrikeChance" / 100.0
+    let criticalWeaknessStacks = 10
+    let criticalWeaknessSeconds = gc "CriticalWeaknessBaseDurationMs" / 1000.0
     /// How far the explosion of a killed enemy reaches ("Enemies you Kill Explode"): the data
     /// has no radius for it; 2 m is our guess.
     let explodeOnKillRadius = 20.0
@@ -157,8 +162,8 @@ module Constants =
     let crowdedWait = 0.25
     /// Seconds until killed minions are revived when the gem does not say: Character.ot
     /// global_resummon_time_ms = 7500 (PoB Misc.lua characterConstants; the 7.5 s of the
-    /// 0.2.0e patch notes). The minion gems carry their own minion_base_resummon_time_ms
-    /// (12000 on every one that has it), which takes its place.
+    /// 0.2.0e patch notes). Before 1.0 the minion gems carried their own minion_base_resummon_time_ms
+    /// (12000 on every one that had it), which took its place; 1.0 has no such stat on any gem.
     let minionReviveSeconds = 7.5
 
     // ---- charges and rage ----
@@ -244,8 +249,8 @@ module Constants =
     /// Server tick, PoB data.misc.ServerTickTime.
     let serverTick = 0.033
 
-    /// Inevitable Critical Hits: "30% less Critical Damage Bonus for each time Critical Hit chance was re-rolled" (keyword text).
-    let inevitableCritLessPerReroll = 0.3
+    /// Inevitable Critical Hits: "50% less Critical Damage Bonus for each time Critical Hit chance was re-rolled" (keyword text).
+    let inevitableCritLessPerReroll = 0.5
 
     /// Revealing Weaknesses: "occupy a total of 45% of their maximum Life" (keyword text).
     let revealedWeaknessLifeShare = 0.45
@@ -330,7 +335,7 @@ module Constants =
     let shockedGroundSeconds = 6.0
 
     /// Combo: what was built "in the last 8 seconds" (keyword text, poe2db).
-    let comboWindow = 8.0
+    let comboWindow = gc "BaseComboStacksDecayDelayMs" / 1000.0
 
     /// The player's Presence: "By default this has a 4 metre radius" (keyword text, poe2db).
     let presenceRadius = 40.0
@@ -353,9 +358,9 @@ module Constants =
     /// "The base radius of Splash damage is 1.5 metres" (poe2db, Splash Damage), game units.
     let splashRadius = 15.0
 
-    /// Exposure where nothing names its size: "By default it lowers Resistances by -20%"
+    /// Exposure where nothing names its size: "By default it lowers Resistances by -30%"
     /// (keyword text, poe2db).
-    let exposureMagnitude = 20.0
+    let exposureMagnitude = 30.0
 
     /// Knockback: a skill's "base_knockback_distance" is read as hundredths of a metre (Rapid
     /// Shot 30, Explosive Shot 400, Shield Charge 900): so many of them to a game unit. A

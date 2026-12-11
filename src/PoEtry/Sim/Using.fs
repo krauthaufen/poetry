@@ -74,7 +74,7 @@ let costOf (env: Env) (actor: Actor) (st: ActorState) (w: World) (skill: Skill) 
     // (a skill with a window: the cost is for opening it)
     let ownCost =
         if (window skill).IsSome then (if windowShut st w.Time skill then skill.Cost else 0.0)
-        elif skill.Clip > 0 && not (st.LoadDue.Contains skill.Name) then 0.0 else skill.Cost
+        elif skill.Clip > 0 && not (st.LoadDue.Contains skill.Name) && not (partFlag skill "CostPerShot") then 0.0 else skill.Cost
     // a channel: its cost per second for as long as this use takes; what it costs to
     // start is paid when the channel begins, not with every use that continues it
     let ownCost =
@@ -172,7 +172,7 @@ let useCost (u: ReadyUse) (w: World) : float =
     // (a skill with a window: the cost is for opening it)
     let ownCost =
         if (window skill).IsSome then (if windowShut st w.Time skill then skill.Cost else 0.0)
-        elif skill.Clip > 0 && not (st.LoadDue.Contains skill.Name) then 0.0 else skill.Cost
+        elif skill.Clip > 0 && not (st.LoadDue.Contains skill.Name) && not (partFlag skill "CostPerShot") then 0.0 else skill.Cost
     let ownCost =
         if skill.CostPerSecond <= 0.0 then ownCost
         else (if st.LastUsed = skill.Name then 0.0 else ownCost) + skill.CostPerSecond * (if partFlag skill "CostOverTimeWithSpeed" then Channel.paidSeconds skill else t)

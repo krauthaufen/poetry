@@ -172,8 +172,9 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         near 12.0 (Mods.sumBase Ctx.empty [ Named "CharmKeepCharges" ] (ModDb.ofList c.Sheet.Mods)))
 
     test "an Ignite of one's own on a critical hit: a share of life and energy shield a second, as fire damage" (fun () ->
-        // 1000 life and 500 energy shield, 10% a second: 150 a second for an Ignite's 4 s. A
+        // 1000 life and 500 energy shield, 10% a second: 150 a second for an Ignite's 5 s. A
         // spell that always crits lands every 0.5 s from 0.5 s on: burning from then to the end
+        // of the fight at 4.5 s, 4 s in all
         let bolt = { Skill.make "Bolt" [ Spell ] with BaseDamage = Map.ofList [ Cold, { Min = 1.0; Max = 1.0 } ]; BaseTime = 0.5; BaseCrit = 100.0 }
         let enemy = { EnemyDef.atLevel 83 1e9 with Mods = [] }
         let fight (vitals: PlayerStats) =
@@ -189,11 +190,11 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         near (75.0 * 4.0) (Sim.run (fight { basic with Resist = Map.add Fire 50.0 basic.Resist }) 1u).DamageTaken
         near (90.0 * 4.0) (Sim.run (fight { basic with SelfEffect = Map.ofList [ "Ignite", 0.6 ] }) 1u).DamageTaken
         near 0.0 (Sim.run (fight { basic with Avoid = Map.ofList [ "Ignite", 100.0 ] }) 1u).DamageTaken
-        // it stops when the crits do: one crit, 4 s of burning, and then none
+        // it stops when the crits do: one crit, 5 s of burning (the Ignite's time), and then none
         let once = { fight basic with Player = { (fight basic).Player with Rotation = [ { Use = "Bolt"; When = fun v -> v.Time < 0.25 } ] }; MaxTime = 8.0 }
-        near (150.0 * 4.0) (Sim.run once 1u).DamageTaken
-        // "Debuffs on you expire 100% faster": 2 s
-        near (150.0 * 2.0) (Sim.run { once with Player = { once.Player with Vitals = Some { basic with SelfDuration = Map.ofList [ "Ignite", 0.5 ] } } } 1u).DamageTaken
+        near (150.0 * 5.0) (Sim.run once 1u).DamageTaken
+        // "Debuffs on you expire 100% faster": 2.5 s
+        near (150.0 * 2.5) (Sim.run { once with Player = { once.Player with Vitals = Some { basic with SelfDuration = Map.ofList [ "Ignite", 0.5 ] } } } 1u).DamageTaken
         same (fight basic) seeds
         same (fight { basic with Avoid = Map.ofList [ "Ignite", 40.0 ]; Resist = Map.add Fire 30.0 basic.Resist }) seeds
         same once seeds
@@ -270,7 +271,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         for n in [ "Overwhelming Presence"; "Blinded"; "Exposure:Fire"; "Exposure:Cold"; "Exposure:Lightning"; "Presence: Fire Resistance" ] do
             if not (List.contains n names) then failwithf "no %s among %A" n names
         let modsOf n = f.PresenceAuras |> List.pick (fun (k, _, ms) -> if k = n then Some(ms |> List.map (fun m -> m.Stat, m.Kind, m.Value)) else None)
-        equal (box [ Resist Cold, Base, -20.0 ]) (box (modsOf "Exposure:Cold"))
+        equal (box [ Resist Cold, Base, -30.0 ]) (box (modsOf "Exposure:Cold"))
         equal (box [ Resist Fire, Base, -10.0 ]) (box (modsOf "Presence: Fire Resistance"))
         // Overwhelming Presence: the monsters' thresholds are lower, and not on the monster itself any more
         if not (modsOf "Overwhelming Presence" |> List.exists (fun (st, kind, v) -> st = AilmentThreshold && kind = More && v < 0.0)) then failwithf "%A" (modsOf "Overwhelming Presence")
@@ -319,19 +320,20 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
             | None -> failwith "Spark not built"
         // without the support the speed is nothing
         equal (box ([]: (Stat * ModKind * float) list)) (box (damageFromSpeed [] [ "30% increased Projectile Speed" ]))
-        // Projectile Acceleration III: 30% increased speed is 30% increased damage (its own 40% more speed is no increase)
-        equal (box [ Damage AllDamage, Inc, 30.0 ]) (box (damageFromSpeed [ "Projectile Acceleration III" ] [ "30% increased Projectile Speed" ]))
-        equal (box ([]: (Stat * ModKind * float) list)) (box (damageFromSpeed [ "Projectile Acceleration III" ] []))
-        // with Vilenta's Propulsion 75% of increased cast speed counts as projectile speed: 30 + 0.75 x 20
-        equal (box [ Damage AllDamage, Inc, 45.0 ]) (box (damageFromSpeed [ "Projectile Acceleration III"; "Vilenta's Propulsion" ] [ "30% increased Projectile Speed"; "20% increased Cast Speed" ]))
-        // and in a fight: a hit deals 1.3 times as much
+        // Ballistics (1.0's name of Projectile Acceleration III): its own speed is "40% increased" now
+        // (`base_projectile_speed_+%`, was 40% more), so it counts: 30% increased speed is 70% increased damage
+        equal (box [ Damage AllDamage, Inc, 70.0 ]) (box (damageFromSpeed [ "Ballistics" ] [ "30% increased Projectile Speed" ]))
+        equal (box [ Damage AllDamage, Inc, 40.0 ]) (box (damageFromSpeed [ "Ballistics" ] []))
+        // with Vilenta's Propulsion 75% of increased cast speed counts as projectile speed: 40 + 30 + 0.75 x 20
+        equal (box [ Damage AllDamage, Inc, 85.0 ]) (box (damageFromSpeed [ "Ballistics"; "Vilenta's Propulsion" ] [ "30% increased Projectile Speed"; "20% increased Cast Speed" ]))
+        // and in a fight: a hit deals 1.7 / 1.4 times as much
         let dealt lines =
             let o = { Options.defaults with MaxTime = 10.0; Immortal = true }
-            let c = load { blank with Groups = [ group [ gem "Spark"; support "Projectile Acceleration III" ] ]; ExtraLines = lines } o
+            let c = load { blank with Groups = [ group [ gem "Spark"; support "Ballistics" ] ]; ExtraLines = lines } o
             let out = Sim.run (Setup.fight c o (Setup.player c o [ Spam "Spark" ] None) (Encounter.boss 83 Rarity.defaults 30.0 |> List.map (fun e -> { e with Life = 1e13 }))) 1u
             (Map.tryFind "Spark (hit)" out.DamageBy |> Option.defaultValue 0.0) / float (max 1 (count out "hits:Spark"))
         let fast, plain = dealt [ "30% increased Projectile Speed"; "Never deal Critical Hits" ], dealt [ "Never deal Critical Hits" ]
-        if abs (fast / plain - 1.3) > 0.06 then failwithf "%.1f a hit with the speed, %.1f without" fast plain)
+        if abs (fast / plain - 1.7 / 1.4) > 0.06 then failwithf "%.1f a hit with the speed, %.1f without" fast plain)
 
     test "stats: penetration of attacks, mace slams' aftershocks, what holds within 2 m or against marked or poisoned enemies" (fun () ->
         equal (box [ for t in DamageType.elemental -> Mod.base' (Penetration t) 15.0 |> Mod.whenever (SkillIs Attack) ]) (box (mods "base_attack_damage_penetrates_elemental_resist_%" 15.0))
@@ -458,7 +460,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
                     | IfBuff (b, next) -> find next b
                     | _ -> None
                 find r.Reaction "")
-        // Earthquake's own: every hit leaves the enemy in it for 4 s, at twice the 20% slow
+        // Earthquake's own: every hit leaves the enemy in it for the base 4 s, at the 40% slow
         match ground (rulesOf [ gem "Earthquake" ] [] "Earthquake") with
         | (OnHit, "", d, ms) :: _ ->
             near 4.0 d
@@ -470,18 +472,18 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
             near 5.6 d
             equal (box [ Named "MovementSpeed", More, -40.0; DamageTaken AllDamage, Inc, 10.0 ]) (box ms)
         | other -> failwithf "Earthquake with passives: %A" other
-        // Jagged Ground II: only an Aftershock's hits, 4 s, 20%
-        match ground (rulesOf [ gem "Rolling Slam"; support "Jagged Ground II" ] [] "Rolling Slam") with
+        // Tectonic Ground (1.0's name of Jagged Ground II): only an Aftershock's hits, 4 s, 40%
+        match ground (rulesOf [ gem "Rolling Slam"; support "Tectonic Ground" ] [] "Rolling Slam") with
         | (OnHit, "Aftershock", d, ms) :: _ ->
             near 4.0 d
-            equal (box [ Named "MovementSpeed", More, -20.0 ]) (box ms)
-        | other -> failwithf "Jagged Ground II: %A" other
-        // Jagged Ground I: a use that takes an Endurance Charge
-        let one = rulesOf [ gem "Rolling Slam"; support "Jagged Ground I" ] [] "Rolling Slam"
+            equal (box [ Named "MovementSpeed", More, -40.0 ]) (box ms)
+        | other -> failwithf "Tectonic Ground: %A" other
+        // Jagged Ground (was Jagged Ground I): a use that takes an Endurance Charge; 8 s
+        let one = rulesOf [ gem "Rolling Slam"; support "Jagged Ground" ] [] "Rolling Slam"
         equal (box true) (box (one |> List.exists (fun r -> match r.Hook, r.Reaction with OnUse, SpendStack ("EnduranceCharge", SetStacks ("Jagged Ground: Rolling Slam", 1)) -> true | _ -> false)))
         match ground one with
-        | (OnHit, "Jagged Ground: Rolling Slam", d, _) :: _ -> near 4.0 d
-        | other -> failwithf "Jagged Ground I: %A" other
+        | (OnHit, "Jagged Ground: Rolling Slam", d, _) :: _ -> near 8.0 d
+        | other -> failwithf "Jagged Ground: %A" other
         // without any of it: no ground, whatever the passive says
         equal (box 0) (box (ground (rulesOf [ gem "Rolling Slam" ] [ "Enemies in Jagged Ground you create take 10% increased Damage" ] "Rolling Slam")).Length)
         // "Enemies you Curse are Hindered, with 15% reduced Movement Speed": with the curse
@@ -667,10 +669,10 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         near 30.0 (value iceNova "NovaOnBoltSpeed")
         near 4.0 (value iceNova "NovaOnBoltLife")
         equal (box true) (box ((player.Skills |> List.find (fun s -> s.Name = "Frostbolt")).Mods |> List.exists (fun m -> m.Stat = Named "LaunchesBolt")))
-        // "30% increased Projectile Speed" and a support's 40% more: 30 x 1.3 x 1.4
-        let c2 = load { blank with Groups = [ group [ gem "Ice Nova" ]; group [ gem "Frostbolt"; support "Projectile Acceleration III" ] ]; ExtraLines = [ "30% increased Projectile Speed" ] } o
+        // "30% increased Projectile Speed" and Ballistics' 40% increased (40% more before 1.0): 30 x 1.7
+        let c2 = load { blank with Groups = [ group [ gem "Ice Nova" ]; group [ gem "Frostbolt"; support "Ballistics" ] ]; ExtraLines = [ "30% increased Projectile Speed" ] } o
         let p2 = Setup.player c2 o [ Spam "Frostbolt"; Spam "Ice Nova" ] None
-        near (30.0 * 1.3 * 1.4) (value (p2.Skills |> List.find (fun s -> s.Name = "Ice Nova")) "NovaOnBoltSpeed")
+        near (30.0 * 1.7) (value (p2.Skills |> List.find (fun s -> s.Name = "Ice Nova")) "NovaOnBoltSpeed")
         // without Frostbolt in the play style: an ordinary nova
         let alone = Setup.player c o [ Spam "Ice Nova" ] None
         near 0.0 (value (alone.Skills |> List.find (fun s -> s.Name = "Ice Nova")) "NovaOnBoltSpeed"))
@@ -747,9 +749,9 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         near (plain * 1.25) (builds [ "25% increased Glory generation" ]))
 
     test "Flameblast: the Ignite of a full channel with Searing Flame, and the quality's more Magnitude of Damaging Ailments per Stage" (fun () ->
-        // level 20, 10 stages: 75% more damage a stage (x 8.5); Searing Flame II: 30% less damage
-        // with hits, 100% more Magnitude of Ignite. The Ignite is 20% a second of the fire the hit
-        // deals, for 4 s: with Searing Flame II 2 x 0.2 x 4 = 1.6 times the hit, whatever it rolled
+        // level 20, 10 stages: 75% more damage a stage (x 8.5); Searing Flame II: 20% less damage
+        // with hits, 75% more Magnitude of Ignite. The Ignite is 20% a second of the fire the hit
+        // deals, for 5 s: with Searing Flame II 1.75 x 0.2 x 5 = 1.75 times the hit, whatever it rolled
         let dealt (out: Outcome) (source: string) = Map.tryFind source out.DamageBy |> Option.defaultValue 0.0
         let fought (charMods: Mod list) (quality: int) =
             let setup = { Gem = "Flameblast"; Level = 20; Quality = quality; StatSet = 1; Supports = [ "Searing Flame II", 1 ] }
@@ -762,16 +764,16 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
             | Error e -> failwith e
         let _, fight, out = fought [] 0
         let hit = dealt out "Flameblast (hit)"
-        // the hit: the gem's 244 to 367 fire x 8.5 x 0.7 (twice that if it was a critical hit)
-        if hit < 244.0 * 8.5 * 0.7 - 1e-6 || hit > 367.0 * 8.5 * 0.7 * 2.0 + 1e-6 then failwithf "the hit dealt %g" hit
-        near (1.6 * hit) (dealt out "Ignite")
+        // the hit: the gem's 244 to 367 fire x 8.5 x 0.8 (twice that if it was a critical hit)
+        if hit < 244.0 * 8.5 * 0.8 - 1e-6 || hit > 367.0 * 8.5 * 0.8 * 2.0 + 1e-6 then failwithf "the hit dealt %g" hit
+        near (1.75 * hit) (dealt out "Ignite")
         same fight seeds
-        // 20% quality of the other kind: 2% more Magnitude of Damaging Ailments per quality and
-        // Stage: 40% x 10 stages = 400% more, the Ignite 5 times as strong
+        // 20% quality of the other kind: 0.5% more Magnitude of Damaging Ailments per quality and
+        // Stage: 10% x 10 stages = 100% more, the Ignite twice as strong
         let skill, fight, out = fought [ Mod.flag (Named "AltQuality") ] 20
-        equal (box [ 400.0; 400.0; 400.0 ])
+        equal (box [ 100.0; 100.0; 100.0 ])
             (box (skill.Mods |> List.filter (fun m -> m.Kind = More && (match m.Stat with AilmentMagnitude (Some _) -> true | _ -> false) && m.Source = "stages") |> List.map (fun m -> m.Value)))
-        near (1.6 * 5.0 * dealt out "Flameblast (hit)") (dealt out "Ignite")
+        near (1.75 * 2.0 * dealt out "Flameblast (hit)") (dealt out "Ignite")
         same fight seeds)
 
     // ---- ground surfaces: Oil, Ignited Ground, a storm that takes them up ----
@@ -800,10 +802,10 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         let out = Sim.run fight 1u
         equal (box [ 1; 1; 1 ]) (box [ count out "ground:Oil"; count out "lit:Oil"; count out "uses:Blast" ])
         near 1200.0 (dealt out "Blast (hit)")
-        // the ground's Ignite at 1 s and again when it has run out, at 5 s (the ground lasts
-        // until 7 s, and the Exposure with it): 250 a second, x 1.2 for 6 s, then 2 s more
+        // the ground's Ignite at 1 s and again when it has run out, at 6 s (the ground lasts
+        // until 7 s, and the Exposure with it): 250 a second, x 1.2 for 6 s, then 4 s more
         equal (box 2) (box (count out "ground ignite"))
-        near (250.0 * 1.2 * 6.0 + 250.0 * 2.0) (dealt out "Ignite")
+        near (250.0 * 1.2 * 6.0 + 250.0 * 4.0) (dealt out "Ignite")
         // in Oil from 0.5 s to 1 s, on Ignited Ground from 1 s to 7 s, exposed all the while
         near 0.5 (up out Ground.oiled)
         near 6.0 (up out Ground.ignited)
@@ -838,16 +840,16 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         equal (box [ 1; 1; 1 ]) (box [ count out "uses:Boom"; count out "inflict:Ignite"; count out "lit:Oil" ])
         same fight seeds)
 
-    test "a ground surface grows by its area a second up to its most; an enemy is in it while its body reaches into it" (fun () ->
-        // 20% more area a second up to 100%: the radius grows with the root of the area
+    test "a ground surface grows by its radius a second up to its most; an enemy is in it while its body reaches into it" (fun () ->
+        // 20% more radius a second up to 100%
         let g = { oilOf "Oil" 20.0 with GrowPerSecond = 20.0; GrowMax = 100.0 }
         near 20.0 (Sim.groundRadius g 0.0)
-        near (20.0 * sqrt 1.5) (Sim.groundRadius g 2.5)
-        near (20.0 * sqrt 2.0) (Sim.groundRadius g 5.0)
-        near (20.0 * sqrt 2.0) (Sim.groundRadius g 60.0)
+        near 30.0 (Sim.groundRadius g 2.5)
+        near 40.0 (Sim.groundRadius g 5.0)
+        near 40.0 (Sim.groundRadius g 60.0)
         // the oil lies on the enemy aimed at (the boss, at 30); another stands at 58: 28 away,
-        // its body 4 wide, so it is in the oil once the radius is 24: 20 x sqrt(1 + 0.2 t) = 24
-        // at t = 2.2 s after the oil came at 0.5 s. The oil lasts 6 s: 3.8 s in it
+        // its body 4 wide, so it is in the oil once the radius is 24: 20 x (1 + 0.2 t) = 24
+        // at t = 1 s after the oil came at 0.5 s. The oil lasts 6 s: 5 s in it
         let player =
             { Actor.make "Player" [ sure ] [ toss "Oil" ] with
                 Rules = [ pour g ]
@@ -856,7 +858,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         let out = Sim.run fight 1u
         // (uptime is averaged over the two enemies; the idle player looks every 33 ms)
         let both = up out Ground.oiled * 2.0
-        if abs (both - (6.0 + 3.8)) > 0.04 then failwithf "in Oil for %g s" both
+        if abs (both - (6.0 + 5.0)) > 0.04 then failwithf "in Oil for %g s" both
         same fight seeds)
 
     test "Ignited Ground Ignites who stands in it, again when the Ignite runs out; a storm that overlaps it takes its Ignite to who is inside the storm, and deals its fire damage" (fun () ->
@@ -873,18 +875,18 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         let fight = { Fight.single foes.Head player 14.5 with Enemies = foes }
         let out = Sim.run fight 1u
         equal (box [ 1; 1; 1 ]) (box [ count out "ground:Fire"; count out "ground:Storm"; count out "absorbed:Storm" ])
-        equal (box (4 + 2)) (box (count out "ground ignite"))
+        equal (box (3 + 2)) (box (count out "ground ignite"))
         same fight seeds
         // a storm that overlaps no Ignited Ground deals none of it
         let plain = { fight with Player = { player with Rotation = [ { Use = "Storm"; When = fun v -> v.Time >= 2.0 && v.Time < 2.02 } ] } }
         let out' = Sim.run plain 1u
         near 0.0 (dealt out' "Ignite" + dealt out' "Storm (fire over time)")
         same plain seeds
-        // the boss burns from 0.5 s: Ignites at 0.5, 4.5, 8.5 and 12.5 s, the last cut off at
-        // 14.5 s: 14 s of 500. The other from when the storm has come: Ignited then and 4 s
-        // later, and no more when that runs out as the storm ends, 8 s after it came: 8 s of
+        // the boss burns from 0.5 s: Ignites at 0.5, 5.5 and 10.5 s, the last cut off at
+        // 14.5 s: 14 s of 500. The other from when the storm has come (2.5 s): Ignited then and 5 s
+        // later, and that Ignite burns out after the storm has ended (8 s after it came): 10 s of
         // 500. The storm's own fire: 8 s x 100 each
-        near (500.0 * 14.0 + 500.0 * 8.0) (dealt out "Ignite")
+        near (500.0 * 14.0 + 500.0 * 10.0) (dealt out "Ignite")
         near (100.0 * 8.0 * 2.0) (dealt out "Storm (fire over time)"))
 
     test "what a skill left standing is seen, and a Limit takes the oldest away: a storm cast when none stands; Ignited Ground lights the Oil that touches it" (fun () ->
@@ -927,29 +929,29 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
                 | [ { Hook = hook; Filter = Called name; Reaction = LayGround g } ] when name = skill.Name -> hook, g, skill
                 | other -> failwithf "%A" other
             | Error e -> failwith e
-        // Oil Grenade, level 20: radius 2.6 m, 6 s, 40% slower, Exposure of 20%, where the grenade bursts
+        // Oil Grenade, level 20: radius 2.6 m, 6 s, 40% slower, Exposure of 30%, where the grenade bursts
         let hook, g, skill = oil "Oil Grenade" [] []
-        equal (box (OnLand, Oil, 26.0, 6.0, 20.0, 0.0, 0.0)) (box (hook, g.Kind, g.Radius, g.Seconds, g.Exposure, g.GrowPerSecond, g.GrowMax))
+        equal (box (OnLand, Oil, 26.0, 6.0, 30.0, 0.0, 0.0)) (box (hook, g.Kind, g.Radius, g.Seconds, g.Exposure, g.GrowPerSecond, g.GrowMax))
         equal (box [ Named "MovementSpeed", -40.0; Named Ailments.flammabilityTaken, 200.0; Named Ailments.coveredInOil, 1.0 ]) (box (g.Mods |> List.map (fun m -> m.Stat, m.Value)))
         // "Once Ignited, Oil Ground adds 150% of this Attack's Fire Damage": the attack's
         // physical damage (the weapon's x the skill's multiplier) as fire, 150% of it, 20% a second
         let physical = (skill.BaseDamage.[Physical].Min + skill.BaseDamage.[Physical].Max) / 2.0 * skill.BaseMultiplier
         if physical <= 0.0 then failwith "the grenade deals nothing"
         near (physical * 1.5 * 0.2) g.Ignite
-        near 4.0 g.IgniteSeconds
+        near 5.0 g.IgniteSeconds
         // 40% increased fire damage scales it (it is the attack's fire damage); physical damage does not
         let _, hot, _ = oil "Oil Grenade" [] [ Mod.inc (Damage(OfType Fire)) 40.0; Mod.inc (Damage(OfType Physical)) 100.0 ]
         near (physical * 1.4 * 1.5 * 0.2) hot.Ignite
-        // Magnified Area II (45% increased area: floor(26 x 1.20)), Encroaching Ground (20% more area a second up to 100%)
+        // Magnified Area II (45% increased area: floor(26 x 1.20)), Encroaching Ground (1.0: 10% more Radius a second up to 50%; before, 20% more area up to 100%)
         let _, wide, _ = oil "Oil Grenade" [ "Magnified Area II"; "Encroaching Ground" ] []
-        equal (box (31.0, 20.0, 100.0)) (box (wide.Radius, wide.GrowPerSecond, wide.GrowMax))
+        equal (box (31.0, 10.0, 50.0)) (box (wide.Radius, wide.GrowPerSecond, wide.GrowMax))
         // 50% increased skill effect duration: 9 s
         let _, long, _ = oil "Oil Grenade" [] [ Mod.inc SkillDuration 50.0 ]
         near 9.0 long.Seconds
         // Oil Barrage: where a projectile of the plain barrage hits; radius 2.1 m, 6 s, 20% slower,
-        // Exposure of 20% (not the keyword's 20% and 20% more), 100% of the attack's fire damage
+        // Exposure of 30% (the gem's number), 100% of the attack's fire damage
         let hook, b, _ = oil "Oil Barrage" [] []
-        equal (box (OnHit, Oil, 21.0, 6.0, 20.0)) (box (hook, b.Kind, b.Radius, b.Seconds, b.Exposure))
+        equal (box (OnHit, Oil, 21.0, 6.0, 30.0)) (box (hook, b.Kind, b.Radius, b.Seconds, b.Exposure))
         equal (box (Named "MovementSpeed", -20.0)) (box (b.Mods.Head.Stat, b.Mods.Head.Value))
         equal (box ([]: string list)) (box ([ "Oil Barrage"; "Oil Grenade" ] |> List.collect (Gems.unmodelledTypes db.Value) |> List.filter ((=) "CreatesGroundEffect"))))
 
@@ -1006,11 +1008,12 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
                     if line <> "" && not (told.Contains line) then told.Add line) ready.Fight 1u
             same ready.Fight [ 1u; 2u; 3u ]
             ready, List.ofSeq told, out
-        // Flameblast while the enemy stands on no Ignited Ground; Oil on an Ignited enemy (it
-        // catches fire at once, with Flameblast's Ignite); a Tornado when none stands
-        let ready, told, out = fought "Flameblast@lacks:Ignited Ground|Oil Grenade@has:Ignite|Tornado@down:Tornado"
+        // Flameblast while the enemy stands on no Ignited Ground and is not Ignited (1.0 took
+        // Flameblast's cooldown away, which used to leave room for the rest); Oil on an Ignited enemy
+        // (it catches fire at once, with Flameblast's Ignite); a Tornado when none stands
+        let ready, told, out = fought "Flameblast@lacks:Ignited Ground+lacks:Ignite|Oil Grenade@has:Ignite|Tornado@down:Tornado"
         equal (box [ "Flameblast"; "Oil Grenade"; "Oil Grenade laid"; "Oil Grenade lit"; "Tornado"; "Tornado laid"; "Tornado absorbed" ]) (box told)
-        equal (box [ "when it fits", "lacks:Ignited Ground"; "when it fits", "has:Ignite"; "when it fits", "down:Tornado" ])
+        equal (box [ "when it fits", "lacks:Ignited Ground+lacks:Ignite"; "when it fits", "has:Ignite"; "when it fits", "down:Tornado" ])
             (box (ready.Steps |> List.map (fun (p, code) -> (match p with When _ -> "when it fits" | _ -> "other"), code)))
         // the ground is kept burning by the Oil that follows, so one Flameblast is all there is
         equal (box 1) (box (count out "uses:Flameblast"))
@@ -1222,10 +1225,10 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         equal (box ([]: (Stat * ModKind * float) list)) (box (consumed (bell [])))
         equal (box [ Damage AllDamage, Inc, min 40.0 (2.0 * combo) ]) (box (consumed (bell [ "Skills deal 2% increased Damage per Combo consumed, up to 40%" ])))
         equal (box [ Damage AllDamage, Inc, 40.0 ]) (box (consumed (bell [ "Skills deal 30% increased Damage per Combo consumed, up to 40%" ])))
-        // "Skills lose Combo 100% faster": what was built is lost after 4 s without a gain, not 8
+        // "Skills lose Combo 100% faster": what was built is lost after 3 s without a gain, not 6
         let window (sk: Skill) = sk.Mods |> List.sumBy (fun m -> if m.Stat = Named "ComboWindow" then m.Value else 0.0)
         near 0.0 (window (bell []))
-        near 4.0 (window (bell [ "Skills lose Combo 100% faster" ])))
+        near 3.0 (window (bell [ "Skills lose Combo 100% faster" ])))
 
     // ---- Shocked Ground ----
 
@@ -1515,16 +1518,17 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
 
     test "Wind Dancer: stages build up, a hit on the player with one held sets off Gale Force with the group's supports, which takes them" (fun () ->
         let mace = "Weapon 1", "Rarity: Normal\nPlated Mace\n--------\n"
-        let c = load { blank with Items = [ mace ]; Groups = [ group [ gem "Wind Dancer"; support "Blind II" ] ]; ExtraLines = [ "+100 to Spirit" ] } Options.defaults
+        let c = load { blank with Items = [ mace ]; Groups = [ group [ gem "Wind Dancer"; support "Bleed III" ] ]; ExtraLines = [ "+100 to Spirit" ] } Options.defaults
         match Behaviours.windDancer db.Value c.Sheet c.Build with
         | Some ([ gale ], [ rule ], [ periodic ], most) ->
             equal (box 3) (box most)
             equal (box (Some "WindDancerStage")) (box gale.Consumes)
-            if not (gale.Mods |> List.exists (fun m -> m.Stat = AilmentChance Blind && m.Value > 0.0)) then failwith "Blind II does not support Gale Force"
+            // (1.0 has no support that simply Blinds on hit any more; Bleed III: 100% chance to inflict Bleeding)
+            if not (gale.Mods |> List.exists (fun m -> m.Stat = AilmentChance Bleed && m.Value > 0.0)) then failwith "Bleed III does not support Gale Force"
             equal (box WhenHit) (box rule.Hook)
             near 1.12 periodic.Every
         | other -> failwithf "%A" other
-        // in a fight against a brute that hits once a second: Gale Force goes off, the brute is Blinded
+        // in a fight against a brute that hits once a second: Gale Force goes off, the brute bleeds
         let player = Setup.player c Options.defaults [] None
         let brute =
             { EnemyDef.make Rarity.defaults 70 Magic "brute" (Vec.make 5.0 0.0) with
@@ -1535,7 +1539,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         let out = Sim.run fight 1u
         let gale = "Wind Dancer: Gale Force"
         if count out ("uses:" + gale) < 3 then failwithf "%d uses" (count out ("uses:" + gale))
-        if (Map.tryFind "Blinded" out.Uptime |> Option.defaultValue 0.0) <= 0.0 then failwith "never blinded"
+        if count out "inflict:Bleed" <= 0 then failwith "never bleeding"
         // each use takes all stages: never more uses than stages could build (3 at the start, one every 1.12 s)
         if count out ("uses:" + gale) > 3 + int (10.0 / 1.12) then failwith "stages not taken"
         same fight seeds)
@@ -2078,18 +2082,20 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         | Some spirits -> equal (box (Cone(86.0, 0.0, 18.0))) (box spirits.Delivery)
         | None -> failwithf "no Spirits part: %A" (primal.Parts |> List.map (fun p -> p.Name)))
 
-    test "Arctic Armour: stages build up; a melee hit on the player sets off a burst of the gem's cold damage for every stage held and takes one stage" (fun () ->
+    test "Arctic Armour: stages build up; a melee hit on the player sets off a burst of the gem's cold damage and takes one stage" (fun () ->
         let o = { Options.defaults with MaxTime = 10.2 }
         let c = load { blank with Groups = [ group [ gem "Arctic Armour" ]; group [ gem "Spark" ] ]; ExtraLines = [ "+200 to Spirit" ] } o
         let raw = Gems.rawStats db.Value (ModDb.ofList []) { Gem = "Arctic Armour"; Level = 20; Quality = 0; StatSet = 1; Supports = [] } |> Map.ofList
-        let lo, hi = raw.["arctic_armour_minimum_added_cold_damage_per_stack"], raw.["arctic_armour_maximum_added_cold_damage_per_stack"]
+        // 1.0: the burst is the gem's own spell damage, whatever the number of stages (before: added damage per stage)
+        let lo, hi = raw.["spell_minimum_base_cold_damage"], raw.["spell_maximum_base_cold_damage"]
         let most, every = int raw.["maximum_number_of_arctic_armour_stationary_stacks"], raw.["base_active_skill_buff_stack_gain_frequency_ms"] / 1000.0
         match Behaviours.arcticArmour db.Value c.Sheet c.Build with
         | Some (skill, rules, clock, n) ->
             equal most n
             near every clock.Every
             equal 2 rules.Length
-            equal (box [ lo; hi ]) (box (skill.Mods |> List.filter (fun m -> List.contains (PerStack("ArcticArmourStage", 1.0)) m.Conds) |> List.map (fun m -> m.Value)))
+            equal true (skill.Mods |> List.forall (fun m -> not (List.contains (PerStack("ArcticArmourStage", 1.0)) m.Conds)))
+            equal (box (Some(lo, hi))) (box (skill.BaseDamage |> Map.tryFind Cold |> Option.map (fun r -> r.Min, r.Max)))
         | None -> failwith "no Arctic Armour"
         // full at the start of a fight
         let p = Setup.player c o [ Spam "Spark" ] None
@@ -2104,8 +2110,8 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         let bursts = count out "hits:Arctic Armour: Burst"
         if bursts < 3 || bursts > 5 then failwithf "%d bursts" bursts
         let dealt = out.DamageBy |> Map.toList |> List.filter (fun (k, _) -> k.StartsWith "Arctic Armour") |> List.sumBy snd
-        // each burst deals between the least and the most of its stages (no stage is short for long: one comes back every few seconds)
-        if dealt < float bursts * lo * float (most - 3) * 0.5 || dealt > float bursts * hi * float most * 4.0 then failwithf "%d bursts dealt %.0f (a stage %.0f to %.0f, %d stages)" bursts dealt lo hi most
+        // each burst deals between the least and the most of the gem's damage (resisted at worst, a critical hit at best)
+        if dealt < float bursts * lo * 0.25 || dealt > float bursts * hi * 4.0 then failwithf "%d bursts dealt %.0f (a burst %.0f to %.0f)" bursts dealt lo hi
         // a hit that is no melee attack sets off nothing
         let ranged = { brute with Attack = brute.Attack |> Option.map (fun a -> { a with Melee = false }) }
         equal 0 (count (Sim.run (Setup.fight c o p [ ranged ]) 1u) "hits:Arctic Armour: Burst")
@@ -2423,7 +2429,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         match Behaviours.presenceEntry c.Sheet with
         | [ "Withered", 1, [ m ], seconds ] ->
             near 8.0 seconds
-            equal (box (DamageTaken(OfType Chaos), Inc, 5.0)) (box (m.Stat, m.Kind, m.Value))
+            equal (box (DotTaken, Inc, 5.0)) (box (m.Stat, m.Kind, m.Value))
         | other -> failwithf "unexpected %A" other
         // a monster's hit of 60 physical and 20 cold with 50% of damage gained as extra chaos: 40 more
         let foe = { EnemyDef.atLevel 83 1e9 with Mods = []; Attack = Some { Interval = 0.7; Damage = Map.ofList [ Physical, 60.0; Cold, 20.0 ]; Accuracy = 1e9; Range = 40.0; CritChance = 0.0; Melee = false } }
@@ -2758,7 +2764,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         let strike = { slam with Tags = Set.ofList [ Attack; Melee; Strike ] }
         near (12.0 * 100.0) (dealt (boosted strike))
         near (8.0 * 100.0 + 4.0 * 150.0) (dealt (boosted { strike with Mods = mods "ancestral_boosted_attack_damage_+%" 50.0 }))
-        // the gems: Fist of War I every 6 s; III every 14 s with double effect (60% more in all)
+        // the gems: Fist of War I every 6 s; III every 10 s with double effect (60% more in all)
         let build (support': string) = { blank with Level = 90; Groups = [ group [ gem "Earthquake"; support support' ] ]; Items = [ "Weapon 1", "Rarity: Normal\nAkoyan Club\n" ] }
         let pressedWith s =
             let c = load (build s) Options.defaults
@@ -2768,7 +2774,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         let one, three = pressedWith "Fist of War I", pressedWith "Fist of War III"
         let clockOf (p: Setup.Pressed) = p.Rules |> List.pick (fun r -> match r.Reaction with Every ("Ancestral Boost:Earthquake", s, SetStacks (b, 1)) when b = Behaviours.ancestralBoostReady -> Some s | _ -> None)
         near 6.0 (clockOf one)
-        near 14.0 (clockOf three)
+        near 10.0 (clockOf three)
         equal (box true) (box (one.Extra |> List.forall (fun s -> s.Cooldown.IsNone)))
         let more (p: Setup.Pressed) = p.Skill.Mods |> List.filter (fun m -> m.Source = "Ancestral Boost" && m.Kind = More) |> List.map (fun m -> m.Value)
         equal 0 (more one).Length
@@ -2872,7 +2878,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
     test "attack speed per 400 Accuracy Rating, up to 20%" (fun () ->
         let m = (mods "attack_speed_+%_per_200_accuracy_rating" 4.0).Head
         equal (box (Speed, Inc, 4.0, [ PerStack("AccuracyUpTo:2000", 400.0); SkillIs Attack ])) (box (m.Stat, m.Kind, m.Value, m.Conds))
-        // a level 1 character with +1000 to Accuracy Rating: 1000 and 8 per Dexterity, counted up
+        // a level 1 character with +1000 to Accuracy Rating: 1000 and 6 per Dexterity, counted up
         // to the 2000 that make 20%; with +5000 the 2000
         let counted (line: string) =
             let c = load { blank with ExtraLines = [ line; "4% increased Attack Speed per 400 Accuracy Rating, up to 20%" ] } Options.defaults
@@ -2880,7 +2886,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
             let f = Setup.fight c Options.defaults player [ EnemyDef.atLevel 83 1e9 ]
             c.Vitals.Dex, f.Player.Resources |> List.tryPick (fun (k, n) -> if k = "AccuracyUpTo:2000" then Some n else None) |> Option.defaultValue -1
         let dex, some = counted "+1000 to Accuracy Rating"
-        equal (int (1000.0 + 8.0 * dex)) some
+        equal (int (1000.0 + 6.0 * dex)) some
         equal 2000 (snd (counted "+5000 to Accuracy Rating"))
         // 2 full 400s of 1000-odd: 8% increased attack speed, and nothing for a spell
         let ctx tags = { Ctx.empty with SkillTags = Set.ofList tags; Buffs = Map.ofList [ "AccuracyUpTo:2000", some ] }
@@ -2957,9 +2963,10 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         equal 0 (count (Sim.run (channel dear 30.5) 1u) "uses:Beam"))
 
     test "a skill that comes with a gem has the supports that can support it; a curse does not crit" (fun () ->
-        // Despair with Impending Doom and Spell Cascade: Spell Cascade "Supports Cascadable
+        // (Imminent Doom is what Impending Doom was before 1.0: Doom Blast when the Curse is removed)
+        // Despair with Imminent Doom and Spell Cascade: Spell Cascade "Supports Cascadable
         // Spells"; the curse is one, the Doom Blast it sets off is not: one blast, not three
-        let c = load { blank with Groups = [ group [ gem "Despair"; support "Impending Doom"; support "Spell Cascade" ] ] } Options.defaults
+        let c = load { blank with Groups = [ group [ gem "Despair"; support "Imminent Doom"; support "Spell Cascade" ] ] } Options.defaults
         let cascades (s: Skill) = Mods.sumBase Ctx.empty [ Named "CascadesPerSide" ] (ModDb.ofList s.Mods)
         let skills (c: Loaded) = (Setup.player c Options.defaults [ Spam "Despair" ] None).Skills
         let despair = skills c |> List.find (fun s -> s.Name = "Despair")
@@ -2969,8 +2976,8 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         // (what a support that fits does is there: Spell Cascade's 30% less damage is not, the blast's own damage is)
         near 1.0 (Mods.mult { Ctx.empty with SkillTags = blast.Tags } [ Damage AllDamage ] (ModDb.ofList blast.Mods))
         equal (box false) (box blast.BaseDamage.IsEmpty)
-        let setup = { Gem = "Despair"; Level = 20; Quality = 0; StatSet = 1; Supports = [ "Impending Doom", 1; "Spell Cascade", 1 ] }
-        equal (box [ "Impending Doom", 1 ]) (box (Gems.granted db.Value setup "DoomBlastPlayer").Supports)
+        let setup = { Gem = "Despair"; Level = 20; Quality = 0; StatSet = 1; Supports = [ "Imminent Doom", 1; "Spell Cascade", 1 ] }
+        equal (box [ "Imminent Doom", 1 ]) (box (Gems.granted db.Value setup "DoomBlastPlayerTwo").Supports)
         // "Base Critical Hit Chance for Spells is 15%": the blast's, not the curse's, which has none and does not hit
         let set = { c with Sheet = { c.Sheet with Mods = c.Sheet.Mods @ mods "base_spell_critical_strike_chance_override_permyriad" 1500.0 } }
         near 0.0 (skills set |> List.find (fun s -> s.Name = "Despair")).BaseCrit

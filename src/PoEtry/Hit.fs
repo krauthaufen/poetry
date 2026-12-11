@@ -299,7 +299,8 @@ module Hit =
         | Some v -> v
         | None ->
             let baseCrit = skill.BaseCrit + Mods.sumBase ctx [ CritChance ] mods
-            let chance = min 100.0 (max 0.0 (baseCrit * Mods.mult ctx [ CritChance ] mods))
+            // "+1% to Total Critical Hit Chance" (Critical Weakness): added after the increases
+            let chance = min 100.0 (max 0.0 (baseCrit * Mods.mult ctx [ CritChance ] mods + Mods.sumBase ctx [ Named "TotalCritChance" ] mods))
             // "maximum Critical Hit Chance is X%"
             let cap = Mods.sumBase ctx [ Named "MaxCritChance" ] mods
             let chance = if cap > 0.0 then min cap chance else chance

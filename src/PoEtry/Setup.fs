@@ -344,13 +344,13 @@ module Setup =
         let vitals =
             let reserved = min 0.99 (vitals.LifeReserved + (Behaviours.spiritUses db sheet build |> List.sumBy (fun u -> u.LifePercent)) / 100.0)
             if reserved > 0.0 && vitals.Life > 1.0 then { vitals with LifeReserved = reserved; StartLife = min vitals.StartLife (1.0 - reserved) } else vitals
-        // accuracy: 6 per level above the first (Character.ot) and 8 per Dexterity (the game's
-        // character sheet: "1 Dexterity = +8 Accuracy"; PoB's AccuracyPerDexBase 6 is older)
+        // accuracy: 6 per level above the first (Character.ot) and 6 per Dexterity (keyword text of
+        // 1.0: "Dexterity provides an inherent bonus of +6 to Accuracy Rating per 1 Dexterity"; 8 before)
         let sheet =
             { sheet with
                 Mods =
                     sheet.Mods
-                    @ [ Mod.base' (Named "Accuracy") (6.0 * float (sheet.Level - 1) + 8.0 * vitals.Dex) |> Mod.from "level and Dexterity" ]
+                    @ [ Mod.base' (Named "Accuracy") (6.0 * float (sheet.Level - 1) + 6.0 * vitals.Dex) |> Mod.from "level and Dexterity" ]
                     // "Gain Accuracy Rating equal to your Intelligence"
                     @ (if Mods.flag Ctx.empty (Named "AccuracyFromIntelligence") (ModDb.ofList sheet.Mods) then [ Mod.base' (Named "Accuracy") vitals.Int |> Mod.from "Intelligence" ] else []) }
         let periodics = Behaviours.periodics db sheet build o.ChargeGen
@@ -606,7 +606,15 @@ module Setup =
                         Map.tryFind x.Name c.Db.GemVariants |> Option.defaultValue [] |> List.exists (fun g -> g.GameId.Contains "PlayerDefault")
                     // (an offering is a minion skill, but one to press)
                     let offering = d.Types.Contains "Offering" && not p.Rules.IsEmpty
-                    let skip = isDefaultAttack || (not offering && ([ "Travel"; "Minion"; "ModifiesNextSkill"; "Persistent" ] |> List.exists d.Types.Contains))
+                    // a skill that readies the next one (Unleash, Triskelion Cascade, Emergency Reload...).
+                    // 1.0 has no skill type for it any more (was ModifiesNextSkill): those skills are
+                    // EmpowersOtherSkill, and either triggered or on a cooldown with a base_osm_duration
+                    // (their base_skill_effect_duration before 1.0)
+                    let readiesNext =
+                        d.Types.Contains "EmpowersOtherSkill"
+                        && (d.Types.Contains "Triggered"
+                            || (d.Types.Contains "Cooldown" && d.StatSets |> List.exists (fun st -> st.ConstantStats |> List.exists (fun (k, _) -> k = "base_osm_duration"))))
+                    let skip = isDefaultAttack || (not offering && (readiesNext || ([ "Travel"; "Minion"; "Persistent" ] |> List.exists d.Types.Contains)))
                     let empowers = p.Rules |> List.exists (fun r -> match r.Reaction with Empower _ -> true | _ -> false)
                     // (a buff the skill's use gives: not one that comes of what its hits inflict, like Ice Bite's)
                     let grantsBuff = p.Rules |> List.exists (fun r -> match r.Hook, r.Reaction with (OnInflict _ | OnCrit | OnFullBreak | OnKill | OnKillOf _), _ -> false | _, (ChargeBuff _ | GrantBuff _) -> true | _ -> false)
