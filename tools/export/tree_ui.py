@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/env python3
 """The passive tree for the front end, from PoB-PoE2's TreeData/<version>/tree.json (the game's
 tree export): web/public/tree.json (nodes with position, kind, name, stats, neighbours, the
@@ -290,7 +291,19 @@ for name, link in MORE_JEWELS.items():
         urllib.request.urlretrieve(link, path)
     w, h = Image.open(path).size
     jewels[name] = [sheet(url, w, h), 0, 0, w, h]
-json.dump({"jewels": jewels, "box": box, "classes": classes, "nodes": nodes, "edges": drawn, "sheets": sheets, "frames": frames, "ascendancies": ascendancies}, open(os.path.join(out, "tree.json"), "w"), separators=(",", ":"))
+# the game's keywords that the passives' lines use, with what the game says of each (its own
+# reminder texts, the ones poe2db shows): by the word as written and by its full term
+known = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "game", "keywords.json")))
+terms = {}
+for key, v in known.items():
+    for t in (key, v.get("term") or key):
+        if t and v.get("text") and t not in terms: terms[t] = v["text"]
+said = set(l for n in nodes for l in n["stats"])
+keywords = {}
+for t, text in terms.items():
+    r = re.compile(r"(?<![A-Za-z])" + re.escape(t) + r"(?![A-Za-z])")
+    if any(r.search(l) for l in said): keywords[t] = text
+json.dump({"keywords": keywords, "jewels": jewels, "box": box, "classes": classes, "nodes": nodes, "edges": drawn, "sheets": sheets, "frames": frames, "ascendancies": ascendancies}, open(os.path.join(out, "tree.json"), "w"), separators=(",", ":"))
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%d %d %d %d">'
        '<path d="%s" fill="none" stroke="#4a4136" stroke-width="14" stroke-linecap="round"/></svg>') % (box[0], box[1], box[2], box[3], "".join(paths))
 open(os.path.join(out, "tree.svg"), "w").write(svg)

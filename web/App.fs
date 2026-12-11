@@ -444,6 +444,10 @@ type Model =
       /// Whether that one is pinned. (Said here: the view compiler took `m.Selected.IsSome`, and a
       /// match on it, for true, so the tooltip under the mouse came as a pinned one or not at all.)
       Held : bool
+      /// The game's keywords the passives' lines use (longest first) with what the game says of each.
+      Keywords : (string * string) list
+      /// The lines of the passive looked at, each in pieces: a piece of text, and for a keyword what the game says of it ("": none).
+      Tip : (string * string) list list
       Level : int }
 
 let init : Model =
@@ -456,7 +460,7 @@ let init : Model =
       Centre = V2d (0.0, 0.0); Height = 9000.0
       Camera = { Sky = V3d (0.0, 1.0, 0.0); Location = V3d (0.0, 0.0, 7794.2); Forward = V3d (0.0, 0.0, -1.0); Up = V3d (0.0, 1.0, 0.0); Right = V3d (1.0, 0.0, 0.0) }
       Near = 7000.0; Far = 8600.0
-      Touches = []; Travel = 0.0; Page = V2d (0.0, 0.0); Pending = None; Choices = Map.empty; JewelSprites = Map.empty; Jewels = Map.empty; Unlocks = Map.empty; Opened = Data.pack (Data.ofList ([] : V3f list)); OpenedUv = Data.pack (Data.ofList ([] : V2f list)); Sought = ""; Hits = 0; Found = Data.pack (Data.ofList ([] : V3f list)); FoundUv = Data.pack (Data.ofList ([] : V2f list)); Gain = Data.pack (Data.ofList ([] : V3f list)); GainUv = Data.pack (Data.ofList ([] : V2f list)); Loss = Data.pack (Data.ofList ([] : V3f list)); LossUv = Data.pack (Data.ofList ([] : V2f list)); Change = 0; Rings = Data.pack (Data.ofList ([] : V3f list)); RingsUv = Data.pack (Data.ofList ([] : V2f list)); Pressing = ""; Foes = []; Allies = []; Happened = []; Lasts = 0.0; Field = 100.0; Middle = V2d (0.0, 0.0); Began = -1.0; Stands = Map.empty; Clock = 0.0; Stage = []; Warm = []; Round = 0; Runs = 0; More = false; Selected = None; Hovered = None; Looked = None; Held = false; Level = 0 }
+      Touches = []; Travel = 0.0; Page = V2d (0.0, 0.0); Pending = None; Choices = Map.empty; JewelSprites = Map.empty; Jewels = Map.empty; Unlocks = Map.empty; Opened = Data.pack (Data.ofList ([] : V3f list)); OpenedUv = Data.pack (Data.ofList ([] : V2f list)); Sought = ""; Hits = 0; Found = Data.pack (Data.ofList ([] : V3f list)); FoundUv = Data.pack (Data.ofList ([] : V2f list)); Gain = Data.pack (Data.ofList ([] : V3f list)); GainUv = Data.pack (Data.ofList ([] : V2f list)); Loss = Data.pack (Data.ofList ([] : V3f list)); LossUv = Data.pack (Data.ofList ([] : V2f list)); Change = 0; Rings = Data.pack (Data.ofList ([] : V3f list)); RingsUv = Data.pack (Data.ofList ([] : V2f list)); Pressing = ""; Foes = []; Allies = []; Happened = []; Lasts = 0.0; Field = 100.0; Middle = V2d (0.0, 0.0); Began = -1.0; Stands = Map.empty; Clock = 0.0; Stage = []; Warm = []; Round = 0; Runs = 0; More = false; Selected = None; Hovered = None; Looked = None; Held = false; Keywords = []; Tip = []; Level = 0 }
 
 /// The camera straight above the centre, so far up that `Height` of the tree is seen through
 /// its 60 degree lens; the depth range close around the tree's plane (its layers are a unit
@@ -1065,6 +1069,7 @@ let private readTree (j : Json) (m : Model) : Model =
     let shown = (passives |> List.filter (fun p -> p.Kind <> "start" && p.Ascendancy = "")) @ ascended
     { m with
         JewelSprites = Json.field "jewels" j |> Json.members |> List.map (fun (k, v) -> k, sprite v) |> Map.ofList
+        Keywords = Json.field "keywords" j |> Json.members |> List.map (fun (k, v) -> k, Json.string v) |> List.sortByDescending (fun (k, _) -> k.Length)
         Passives = Array.ofList passives
         Unlocks = unlocks
         Ascendancies = ascendancies
@@ -1227,6 +1232,29 @@ let private toggle (id : int) (m : Model) : Model =
         | Some (reached, from) ->
             let rec path (i : int) (acc : int list) = if i = id then i :: acc else path from.[i] (i :: acc)
             { m with Allocated = path reached [] |> List.fold (fun s n -> Set.add n s) m.Allocated; Edited = true }
+
+/// A line in pieces: the game's keywords in it (the longest that fits at a place, whole words
+/// only) each with what the game says of it, the text between them as it is.
+let private pieces (keywords : (string * string) list) (line : string) : (string * string) list =
+    let letter (c : char) = System.Char.IsLetter c
+    let rec go (from : int) (at : int) (acc : (string * string) list) =
+        if at >= line.Length then List.rev (if at > from then (line.Substring (from, at - from), "") :: acc else acc)
+        elif at > 0 && letter line.[at - 1] then go from (at + 1) acc
+        else
+            match keywords |> List.tryFind (fun (k, _) -> at + k.Length <= line.Length && line.Substring (at, k.Length) = k && (at + k.Length = line.Length || not (letter line.[at + k.Length]))) with
+            | Some (k, says) ->
+                let acc = if at > from then (line.Substring (from, at - from), "") :: acc else acc
+                go (at + k.Length) (at + k.Length) ((k, says) :: acc)
+            | None -> go from (at + 1) acc
+    go 0 0 []
+
+/// The lines of the passive looked at, in pieces. (A chosen attribute grants that one.)
+let private tip (m : Model) : (string * string) list list =
+    match m.Looked |> Option.bind (fun i -> m.Passives |> Array.tryFind (fun p -> p.Id = i)) with
+    | None -> []
+    | Some p ->
+        let lines = match Map.tryFind p.Id m.Choices with Some c when m.Allocated.Contains p.Id -> p.Stats |> List.map (fun s -> s.Replace ("any Attribute", c)) | _ -> p.Stats
+        lines |> List.map (pieces m.Keywords)
 
 /// What pressing the button of the pinned passive (or the one under the mouse) would do, to
 /// be drawn over the tree: the passives it would take with the ways between them, or those it
@@ -1998,6 +2026,7 @@ let update (msg : Msg) (m : Model) : Model =
     // (what the passive looked at would take or give back, drawn on the tree)
     let looked = if n.Selected.IsSome then n.Selected else n.Hovered
     let n = if n.Looked = looked && n.Held = n.Selected.IsSome then n else { n with Looked = looked; Held = n.Selected.IsSome }
+    let n = if n.Looked = m.Looked && n.Allocated = m.Allocated && n.Choices = m.Choices && n.Passives.Length = m.Passives.Length then n else { n with Tip = tip n }
     if n.Selected = m.Selected && n.Hovered = m.Hovered && n.Allocated = m.Allocated && n.Passives.Length = m.Passives.Length && n.Ascendancy = m.Ascendancy then n
     else plan n
 
@@ -2681,8 +2710,6 @@ let private tooltip (m : Model) : Node<Msg> =
             elif m.Change = -1 then "frees 1 passive"
             else ""
         let costs = if m.Change > 0 then "cost up" else "cost down"
-        // (a chosen attribute grants that one)
-        let stats = match Map.tryFind p.Id m.Choices with Some c when has -> p.Stats |> List.map (fun s -> s.Replace ("any Attribute", c)) | _ -> p.Stats
         let j = Map.tryFind p.Id m.Jewels
         let jewel = match j with Some j -> j.Mods | None -> []
         let called = match j with Some j -> j.Called | None -> ""
@@ -2697,8 +2724,12 @@ let private tooltip (m : Model) : Node<Msg> =
             div { Dom.Class "name"; title }
             div {
                 Dom.Class "stats"
-                for s in stats do
-                    div { s }
+                for l in m.Tip do
+                    div {
+                        for (text, says) in l do
+                            if says = "" then span { text }
+                            else span { Dom.Class "kw"; text; span { Dom.Class "kw-says"; says } }
+                    }
             }
             if has && jewel.Length > 0 then
                 div {
@@ -2740,6 +2771,8 @@ let private tooltip (m : Model) : Node<Msg> =
                             }
                     if known then div { Dom.Class "depth"; Dom.Attr ("data-check", "depth"); depth }
                 }
+            if pinned then
+                div { Dom.Class "more"; a { Dom.Attr ("href", "https://poe2db.tw/us/" + p.Name.Replace (" ", "_")); Dom.Attr ("target", "_blank"); Dom.Attr ("rel", "noopener"); "poe2db" } }
             if not pinned then
                 div { Dom.Class "state"; state }
         }

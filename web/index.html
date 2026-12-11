@@ -729,7 +729,14 @@
     #app .passive-tip { position: fixed; box-sizing: border-box; padding: 0 0 12px 0; background: rgba(0, 0, 0, 0.84); color: #8888ff; text-align: center; pointer-events: none;
       font-family: "Fontin", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; font-size: 15px; line-height: 1.4; z-index: 5; box-shadow: 0 8px 28px rgba(0,0,0,.75); }
     #app .passive-tip.none { display: none; }
-    #app .passive-tip.pinned { pointer-events: auto; }
+    #app .passive-tip.pinned, body.tip-held #app .passive-tip { pointer-events: auto; }
+    body.tip-held #app .passive-tip { outline: 1px solid #6e5f44; }
+    /* a keyword of the game in a passive's line: what the game says of it, under the mouse (in a tooltip that is pinned, or held with Alt) */
+    #app .passive-tip .kw { position: relative; border-bottom: 1px dotted #6a6ad0; cursor: help; }
+    #app .passive-tip .kw-says { display: none; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); z-index: 5; width: 300px; margin-top: 4px; padding: 8px 12px; background: rgba(8, 8, 10, 0.97); border: 1px solid #6e5f44; color: #c8c2b4; font-size: 14px; line-height: 1.35; text-align: left; white-space: pre-line; }
+    #app .passive-tip .kw:hover .kw-says { display: block; }
+    #app .passive-tip .more { margin-top: 8px; font-size: 13px; }
+    #app .passive-tip .more a { color: #7d776a; }
     /* the name on a dark plaque with a rounded gilt line inside, as the game's */
     #app .passive-tip .name { font-family: "Fontin SmallCaps", "Fontin", Georgia, serif; position: relative; color: #f4eee0; font-size: 21px; margin-bottom: 12px; padding: 12px 30px 13px; letter-spacing: 0.5px; text-shadow: 0 1px 2px #000;
       background: linear-gradient(#17140f, #0b0907); border: 1px solid #3a3226; box-shadow: inset 0 0 0 1px #000, inset 0 0 18px rgba(0,0,0,.9); }
@@ -1123,5 +1130,21 @@
     })();
   </script>
   <script type="module" src="./build/entry.js"></script>
+  <script>
+    // Alt held over the passive tree: the tooltip that is up stays, and the mouse can go into it
+    // (to a keyword, for what the game says of it). The tree is not told of the mouse meanwhile.
+    (function () {
+      let held = false;
+      const release = () => { if (held) { held = false; document.body.classList.remove("tip-held"); } };
+      addEventListener("keydown", e => {
+        if (e.key !== "Alt") return;
+        if (!held && document.querySelector("#app .passive-tip:not(.none):not(.pinned)")) { held = true; document.body.classList.add("tip-held"); }
+        if (held) e.preventDefault();
+      });
+      addEventListener("keyup", e => { if (e.key === "Alt") { if (held) e.preventDefault(); release(); } });
+      addEventListener("blur", release);
+      addEventListener("pointermove", e => { if (held && e.target.tagName === "CANVAS") e.stopPropagation(); }, true);
+    })();
+  </script>
 </body>
 </html>
