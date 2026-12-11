@@ -1748,6 +1748,15 @@ module StatMap =
         | "bleed_on_crit_%" -> one (Mod.base' (AilmentChance Bleed) v |> Mod.whenever IsCrit)
         // "Bleeding you inflict deals Damage X% faster"
         | "faster_bleed_%" -> one (Mod.inc (Named "FasterBleed") v)
+        | "faster_poison_%" -> one (Mod.inc (Named "FasterPoison") v)
+        // ---- 1.0: plain modifiers by the kind of skill ----
+        | "fragment_skill_damage_+%" -> one (Mod.inc (Damage AllDamage) v |> Mod.whenever (SkillIs(Tag "Type:Fragment")))
+        | "fragment_skill_hit_damage_freeze_multiplier_+%" -> one (Mod.inc (Buildup Freeze) v |> Mod.whenever (SkillIs(Tag "Type:Fragment")))
+        | "fissure_skill_damage_+%" -> one (Mod.inc (Damage AllDamage) v |> Mod.whenever (SkillIs(Tag "Type:CreatesFissure")))
+        | "on_weapon_global_damage_+%" -> one (Mod.inc (Damage AllDamage) v)
+        | "chance_to_poison_on_hit_with_attacks_%" -> one (Mod.base' (AilmentChance Poison) v |> Mod.whenever (SkillIs Attack))
+        | "critical_hit_bleeding_effect_+%" -> one (Mod.inc (AilmentMagnitude(Some Bleed)) v |> Mod.whenever IsCrit)
+        | "base_onlsaught_on_hit_%_chance" -> one (Mod.base' (Named "Rule:OnHit:Onslaught:4") v)
         | "fire_spell_additional_critical_strike_chance_permyriad" ->
             one (Mod.base' CritChance (v / 100.0) |> Mod.whenever (SkillIs Spell) |> Mod.whenever (SkillIs(Tag "Fire")))
         // "increased Magnitude of Poison on targets that are not Poisoned"

@@ -600,6 +600,7 @@ module Flat =
     let private qFaster = site MSkill Inc (named "FasterAilments")
     let private qFasterIgnite = site MSkill Inc [ Named "FasterAilments"; Named "FasterIgnite" ]
     let private qFasterBleed = site MSkill Inc [ Named "FasterAilments"; Named "FasterBleed" ]
+    let private qFasterPoison = site MSkill Inc [ Named "FasterAilments"; Named "FasterPoison" ]
     let private qMagnitude = perAilment (fun a -> siteMult MSkill [ AilmentMagnitude(Some a); AilmentMagnitude None ])
     let private qDuration = perAilment (fun a -> siteMult MSkill [ AilmentDuration(Some a); AilmentDuration None ])
     let private qBleedDuration = site MSkill Override (named "BaseBleedDuration")
@@ -6098,7 +6099,7 @@ module Flat =
         for place in 0 .. damagingAilments.Length - 1 do
             let a = at damagingAilments place
             if source ev a un > 0.0 && rng.Chance(ailmentChance ev n flammable threshold a un) then
-                let faster = incQ ev (if a = Ignite then qFasterIgnite elif a = Bleed then qFasterBleed else qFaster)
+                let faster = incQ ev (if a = Ignite then qFasterIgnite elif a = Bleed then qFasterBleed elif a = Poison then qFasterPoison else qFaster)
                 let dps = source ev a un * Ailments.percentPerSecond a / 100.0 * multQ ev (at qMagnitude (ailmentIndex a)) * faster
                 out.Add(Dot(a, Ailments.dealsType a, dps, ailmentDuration ev a / max 0.1 faster, 1 + int (sumQ ev (at qAilStacks (ailmentIndex a)))))
         if source ev Shock un > 0.0 && rng.Chance(ailmentChance ev n flammable threshold Shock un) then
