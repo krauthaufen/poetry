@@ -827,7 +827,7 @@ module Gems =
         // release that follows is a share of it
         let time =
             if data.Types.Contains "PerfectTiming" then
-                let release = (statOf "channel_end_duration_as_%_of_attack_time" |> Option.defaultValue 0.0) / 100.0
+                let release = (statOf "channel_end_duration_as_%_of_use_time" |> Option.defaultValue 0.0) / 100.0
                 let anim = statOf "channel_skill_end_animation_duration_multiplier_permyriad" |> Option.map (fun v -> v / 10000.0) |> Option.defaultValue 1.0
                 time * (1.0 + release * anim)
             else time
@@ -1109,7 +1109,7 @@ module Gems =
                             Clip = 0
                             ReloadTime = 0.0
                             Mods = Mod.base' (Named "WindowSeconds") (ms / 1000.0) :: Mod.base' (Named "WindowRecharge") (needed / (perMinute / 60.0)) :: s.Mods }, cov
-                    | _ when ammoStats |> List.exists (fun (id, v) -> id = "crossbow_ammo_skill_has_passive_reloading" && v <> 0.0) ->
+                    | _ when ammoStats |> List.exists (fun (id, v) -> id = "crossbow_ammo_skill_passively_reloads_incrementally" && v <> 0.0) ->
                         // "Passively generate bolts ... at a frequency equal to reload time, up to a cap.
                         // ... All loaded bolts are fired at once": no clip; what has built up is the
                         // number of projectiles, and all of it is spent

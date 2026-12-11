@@ -449,8 +449,8 @@ module Behaviours =
                     else
                         Some
                             { OnKillChance = sum "ward_remnants_chance_to_spawn_orb_on_killing_enemy_%"
-                              OnStunChance = sum "ward_remnants_chance_to_spawn_remnant_on_stun_%"
-                              StunCooldown = sum "ward_remnants_spawn_remnant_on_stun_cooldown_ms" / 1000.0
+                              OnStunChance = sum "ward_remnants_chance_to_spawn_remnant_on_immobilise_%"
+                              StunCooldown = sum "ward_remnants_spawn_remnant_on_immobilise_cooldown_ms" / 1000.0
                               WardPerRemnant = sum "ward_remnants_gain_per_globe" * (1.0 + sum "remnant_effect_+%" / 100.0)
                               ExtraChance = (sum "chance_%_to_create_additional_remnant" + Mods.sumBase Ctx.empty [ Named "ExtraRemnantChance" ] charMods)
                               Delay = pickupSeconds + sum "remnant_delay_X_ms" / 1000.0
@@ -862,7 +862,7 @@ module Behaviours =
         let sum id = raw |> List.filter (fun (k, _) -> k = id) |> List.sumBy snd
         let onCull reaction = { Hook = OnKillOf "Cullable"; Filter = Called skill.Name; Chance = 100.0; Reaction = reaction }
         let thrill =
-            let gain, seconds = sum "support_thrill_of_the_kill_buff_grant_%_added_lightning_attack_damage", sum "support_thrill_of_the_kill_buff_base_duration_ms" / 1000.0
+            let gain, seconds = sum "support_thrill_of_the_kill_buff_grant_%_added_lightning_damage", sum "support_thrill_of_the_kill_buff_base_duration_ms" / 1000.0
             if gain <= 0.0 || seconds <= 0.0 then []
             else
                 let shock = sum "support_thrill_of_the_kill_buff_shock_chance_+%"
@@ -1068,7 +1068,7 @@ module Behaviours =
                         Projectiles
                             { ProjectileShape.make (max 1 (int (fsum "base_number_of_projectiles"))) with
                                 FromImpact = true
-                                Scatter = Some(fsum "ice_fragment_min_chunk_distance", fsum "ice_fragment_max_chunk_distance", fsum "ballistic_ice_chunk_cone_angle", fsum "active_skill_base_area_of_effect_radius") }
+                                Scatter = Some(fsum "skill_fragment_min_firing_distance", fsum "skill_fragment_max_firing_distance", fsum "skill_fragment_firing_cone_angle", fsum "active_skill_base_area_of_effect_radius") }
                     Hits = [ 1.0, 1.0 ] },
                 [ { Hook = OnUse; Filter = Called skill.Name; Chance = 100.0; Reaction = SetStacks(buff, int n) }
                   { Hook = OnHit; Filter = WithTag repeatable; Chance = 100.0; Reaction = IfBuff(buff, TriggerSkill name) } ],
@@ -1717,8 +1717,8 @@ module Behaviours =
     /// of Y%" (Encroaching Ground, or the skill's own).
     let private groundGrowth (raw: (string * float) list) : float * float =
         let sum id = raw |> List.filter (fun (k, _) -> k = id) |> List.sumBy snd
-        sum "support_ground_effect_area_of_effect_+%_final_per_second" + sum "active_skill_ground_effect_area_of_effect_+%_final_per_second",
-        sum "support_ground_effect_area_of_effect_+%_final_per_second_max" + sum "active_skill_ground_effect_area_of_effect_+%_final_per_second_max"
+        sum "support_ground_effect_radius_+%_final_per_second" + sum "active_skill_ground_effect_radius_+%_final_per_second",
+        sum "support_ground_effect_radius_+%_final_per_second_max" + sum "active_skill_ground_effect_radius_+%_final_per_second_max"
 
     /// Oil (Oil Grenade: "covering the ground and nearby enemies in Oil"; Oil Barrage without a
     /// charge: "creating Oil Ground where the Projectiles land"): a patch of Oil Ground where
@@ -2369,7 +2369,7 @@ module Behaviours =
                     // X% less Damage" (Meat Shield)
                     let takenMore = supportRaw |> List.filter (fun (k, _) -> k.EndsWith "minion_damage_taken_+%_final") |> List.fold (fun acc (_, v) -> acc * (1.0 + v / 100.0)) 1.0
                     let takes =
-                        supportStat "companion_takes_%_damage_before_you_from_support"
+                        supportStat "support_loyalty_parent_damage_takes_%_from_companion_life"
                         + (if companion then Mods.sumBase Ctx.empty [ Named "CompanionTakesDamage" ] charMods else 0.0)
                     let explodePct = supportStat "explode_on_low_life_%_maximum_life_to_deal"
                     // "Allies in your Presence Regenerate X% of your Maximum Life per second"

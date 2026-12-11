@@ -46,7 +46,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         equal (box [ Mod.inc CooldownRecovery 20.0 |> Mod.whenever (SkillIs Spell) ]) (box (mods "base_spell_cooldown_speed_+%" 20.0))
         equal
             (box [ Mod.base' (GainAs(Physical, Fire)) 30.0 |> Mod.whenever (SkillIs Attack) |> Mod.whenever (WhileBuff "EmpoweredAttacks") ])
-            (box (mods "empowered_attack_physical_damage_%_to_gain_as_fire" 30.0))
+            (box (mods "non_skill_base_physical_damage_%_to_gain_as_fire_with_empowered_attacks" 30.0))
         // the weapon's own line: a rule for attacks, 25% on a kill, Onslaught for 4 s (20% increased skill speed)
         let b = { blank with Items = [ "Weapon 1", "Rarity: Rare\nTest Staff\nWrapped Quarterstaff\n--------\n25% chance to gain Onslaught on Killing Hits with this Weapon\n" ] }
         let c = load b Options.defaults
@@ -2394,7 +2394,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         match auras [ "Enemies in your Presence are Intimidated" ] |> List.filter (fun (n, _, _) -> n = "Intimidated") with
         | [ _, 1, ms ] -> equal (box [ DamageTaken AllDamage, Inc, 10.0; Named "DamageDealt", More, -10.0 ]) (box (ms |> List.map (fun m -> m.Stat, m.Kind, m.Value)))
         | other -> failwithf "unexpected %A" other
-        let sheet = { (load blank Options.defaults).Sheet with Mods = mods "enemies_intimidated_x_seconds_when_pinned_heavy_stunned_frozen_or_electrocuted" 4.0 }
+        let sheet = { (load blank Options.defaults).Sheet with Mods = mods "enemies_intimidated_x_seconds_when_immobilised" 4.0 }
         equal (box [ OnInflict Freeze; OnInflict Electrocute; OnInflict Pin; OnInflict HeavyStun ]) (box (Behaviours.intimidateOnImmobilise sheet |> List.map (fun r -> r.Hook)))
         // what monsters never leave on the player
         equal (box NotOffensive) (box (StatMap.meaning "immune_to_bleeding_while_shapeshifted" 1.0))
@@ -2484,7 +2484,7 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
         equal 0 (Behaviours.totems db.Value { c.Sheet with Mods = bonded.Mods } { b with Groups = [ group [ gem "Spark" ] ] } |> fst).Length)
 
     test "Darkness: damage gained as chaos per 20 Unreserved Darkness; Fear Incarnate; minions in the Presence counted up to a cap" (fun () ->
-        let gain = mods "gain_%_damage_as_chaos_from_unreserved_darkness" 10.0
+        let gain = mods "gain_%_damage_as_chaos_from_unreserved_old_darkness" 10.0
         equal (box [ PerStack("UnreservedDarkness", 20.0) ]) (box gain.Head.Conds)
         // 100 Darkness, none reserved: 5 x 10% of a bolt's 100 fire as chaos, 150 a bolt
         let bolt = { Skill.make "Bolt" [ Spell ] with BaseDamage = Map.ofList [ Fire, Range.fixedAt 100.0 ]; BaseTime = 0.5; BaseCrit = 0.0 }

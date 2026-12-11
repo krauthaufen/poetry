@@ -358,7 +358,7 @@ module StatMap =
         // Oil Ground's exposure and slow, and how a ground surface grows (Encroaching Ground): read
         // by Behaviours.oilGround
         | "skill_base_oil_exposure_-_to_total_elemental_resistance" | "skill_base_oil_movement_speed_+%_final_to_apply"
-        | "support_ground_effect_area_of_effect_+%_final_per_second" | "support_ground_effect_area_of_effect_+%_final_per_second_max" -> Some Structural
+        | "support_ground_effect_radius_+%_final_per_second" | "support_ground_effect_radius_+%_final_per_second_max" -> Some Structural
         // "X% increased Ground Effect Duration" (Persistent Ground): the Oil Ground's time
         | "ground_effect_duration_+%" -> one (Mod.inc (Named "GroundDuration") v)
         // Tornado: "Limit N Tornadoes", how fast it moves with Advancing Storm ("Supported Skills
@@ -439,7 +439,7 @@ module StatMap =
         // Chance while you have a Power Charge", "more Defences while you have an Endurance Charge"
         | "charge_mastery_skill_speed_+%_with_frenzy_charges" | "charge_mastery_skill_speed_+%_final_with_frenzy_charges" ->
             one (Mod.more Speed v |> Mod.whenever (WhileBuff "FrenzyCharge"))
-        | "charge_mastery_crit_chance_+%_final_with_power_charges" -> one (Mod.more CritChance v |> Mod.whenever (WhileBuff "PowerCharge"))
+        | "charge_mastery_crit_chance_+%_with_power_charges" -> one (Mod.inc CritChance v |> Mod.whenever (WhileBuff "PowerCharge"))
         | "charge_mastery_armour_evasion_energy_shield_+%_final_with_endurance_charges" | "charge_mastery_defences_+%_final_with_endurance_charges" ->
             Some(Mods [ for st in [ Armour; Evasion; MaxEnergyShield ] -> Mod.more st v |> Mod.whenever (WhileBuff "EnduranceCharge") ])
         | "curse_pain_synchronisation_base_recorded_damage_%_to_apply" -> one (Mod.base' (Named "RecordsDamage") v)
@@ -499,7 +499,7 @@ module StatMap =
         // "Enemies you Curse have -X% to Chaos Resistance"
         | "enemies_chaos_resistance_%_while_cursed" -> one (Mod.base' (Named "EnemyResist:Chaos") v |> Mod.whenever (EnemyHas "Cursed"))
         // "Enemies are Intimidated for X seconds when you Immobilise them" (Behaviours.intimidateOnImmobilise)
-        | "enemies_intimidated_x_seconds_when_pinned_heavy_stunned_frozen_or_electrocuted" -> one (Mod.base' (Named "IntimidateOnImmobilise") v)
+        | "enemies_intimidated_x_seconds_when_immobilised" -> one (Mod.base' (Named "IntimidateOnImmobilise") v)
         // the player's physical damage reduction beside its armour's (Vitals.physicalLeft): "X%
         // additional Physical Damage Reduction", "Maximum Physical Damage Reduction is 50%", "Your
         // current Energy Shield is added to your Armour for determining your Physical Damage
@@ -575,8 +575,9 @@ module StatMap =
         | "support_far_combat_attack_damage_+%_final_from_distance" -> one (Mod.base' (Named "FarCombatMore") v |> Mod.whenever (SkillIs Attack))
         // seconds added to the use time, not shortened by speed
         | "total_attack_time_+_ms" | "total_cast_time_+_ms" -> one (Mod.base' (Named "FixedUseTime") (v / 1000.0))
+        | "skill_minimum_use_time_ms" -> one (Mod.base' (Named "MinimumUseTime") (v / 1000.0))
         // how a skill is aimed and animated, where remnants can be collected, things monsters never do to the player
-        | "critical_chance_against_aura_apply_brittle_every_x_ms" | "skill_withering_presence_frequency_ms" | "herald_of_thunder_storm_max_hits" | "herald_of_ash_overkill_threshold_%" | "herald_of_ash_burning_%_overkill_damage_per_minute" | "action_requires_aiming_stance" | "action_required_target_facing_angle_tolerance_degrees" | "crossbow_barrage_recoil_per_shot"
+        | "critical_chance_against_aura_apply_brittle_every_x_ms" | "skill_withering_presence_frequency_ms" | "herald_of_thunder_storm_max_hits" | "herald_of_ash_overkill_threshold_%" | "herald_of_ash_%_overkill_damage_as_fire_attack_damage" | "action_requires_aiming_stance" | "action_required_target_facing_angle_tolerance_degrees" | "crossbow_barrage_recoil_per_shot"
         | "crossbow_barrage_total_recoil_buff_count" | "crossbow_barrage_debuff_duration_ms" | "crossbow_barrage_attack_time_ratio_%"
         | "base_minimum_channel_time_ms" | "base_melee_dash_range" | "main_hand_weapon_range_+"
         | "remnant_pickup_range_+%" | "immune_to_maim" | "immune_to_hinder" | "enemy_extra_damage_rolls_chance_%"
@@ -651,7 +652,7 @@ module StatMap =
         | "wind_skills_count_as_empowered_by_shocked_ground" -> one (Mod.flag (Named "WindBoost:Lightning"))
         | "wind_skills_can_be_empowered_by_multiple_elements" -> one (Mod.flag (Named "WindBoostMultiple"))
         | "critical_strike_multiplier_with_dagger_+" -> one (Mod.inc CritBonus v |> Mod.whenever (SkillIs Dagger))
-        | "invocation_spell_damage_+%" -> one (Mod.inc (Damage AllDamage) v |> Mod.whenever (SkillIs Spell) |> Mod.whenever (SkillIs Triggered))
+        | "damage_+%_with_invocated_spells" -> one (Mod.inc (Damage AllDamage) v |> Mod.whenever (SkillIs Spell) |> Mod.whenever (SkillIs Triggered))
         | "cannot_be_blinded" | "you_cannot_be_hindered" | "weapon_swap_speed_+%" -> Some Structural
         | "active_skill_ignite_chance_+%_final" -> one (Mod.more (AilmentChance Ignite) v)
         | "active_skill_ignite_effect_+%_final" -> one (Mod.more (AilmentMagnitude(Some Ignite)) v)
@@ -668,7 +669,7 @@ module StatMap =
         | "melee_range_+" | "skill_can_fire_wand_projectiles" | "base_skill_can_be_blocked" | "projectiles_not_offset"
         | "skill_does_not_pathfind" | "skill_disabled_unless_cloned" | "projectiles_fire_at_ground" | "skill_cannot_be_stunned"
         | "skill_cannot_be_knocked_back" | "skill_cannot_be_frozen" | "skill_cannot_be_electrocuted" | "skill_cannot_be_interrupted"
-        | "base_skill_is_totemified" | "skill_is_deploy_skill" | "skill_is_command" | "minions_do_not_move_to_skill_target"
+        | "skill_used_by_totem" | "skill_is_deploy_skill" | "skill_is_command" | "minions_do_not_move_to_skill_target"
         | "melee_defer_damage_prediction" | "action_do_not_face_target" | "usable_with_talisman" | "ignores_proximity_shield"
         | "disable_quadruped_head_control" | "ballistic_projectiles_always_bounce" | "range_backflip_conditional_distance"
         | "channel_start_lock_cancelling_of_attack_time_%" | "base_skill_enabled_while_mounted" | "support_double_barrel_number_of_crossbow_bolts_+"
@@ -701,7 +702,7 @@ module StatMap =
         // warcries: the attacks they empower, and the cry itself
         | "empowered_attack_damage_+%" -> one (Mod.inc (Damage AllDamage) v |> Mod.whenever (SkillIs Attack) |> Mod.whenever (WhileBuff "EmpoweredAttacks"))
         // "Empowered Attacks Gain X% of Physical Damage as Extra Fire damage"
-        | "empowered_attack_physical_damage_%_to_gain_as_fire" ->
+        | "non_skill_base_physical_damage_%_to_gain_as_fire_with_empowered_attacks" ->
             one (Mod.base' (GainAs(Physical, Fire)) v |> Mod.whenever (SkillIs Attack) |> Mod.whenever (WhileBuff "EmpoweredAttacks"))
         | "warcry_speed_+%" -> one (Mod.inc Speed v |> Mod.whenever (SkillIs Warcry))
         | "warcry_cooldown_speed_+%" -> one (Mod.inc CooldownRecovery v |> Mod.whenever (SkillIs Warcry))
@@ -743,8 +744,8 @@ module StatMap =
         | "culling_strike_vs_cursed_enemies" -> one (Mod.flag (Named "CullingStrike") |> Mod.whenever (EnemyHas "Cursed"))
         | "culling_strike_vs_marked_enemy" -> one (Mod.flag (Named "CullingStrike") |> Mod.whenever (EnemyHas "Marked"))
         | "culling_strike_on_burning_enemies" -> one (Mod.flag (Named "CullingStrike") |> Mod.whenever (EnemyHas "Ignited"))
-        | "support_culling_strike_vs_rare_or_unique_enemy" -> one (Mod.flag (Named "CullingStrike") |> Mod.whenever (EnemyHas "RareOrUnique"))
-        | "culling_strike_threshold_+%" -> one (Mod.inc (Named "CullingThreshold") v)
+        | "culling_strike_vs_rare_or_unique_enemy" -> one (Mod.flag (Named "CullingStrike") |> Mod.whenever (EnemyHas "RareOrUnique"))
+        | "base_culling_strike_threshold_+%" -> one (Mod.inc (Named "CullingThreshold") v)
         | "culling_strike_threshold_+%_vs_rare_or_unique_monsters" -> one (Mod.inc (Named "CullingThreshold") v |> Mod.whenever (EnemyHas "RareOrUnique"))
         | "culling_strike_threshold_+%_vs_immobilised_enemies" -> one (Mod.inc (Named "CullingThreshold") v |> Mod.whenever (EnemyHas "Immobilised"))
         // what the attacker does to the enemy's resistance and damage taken (see Hit / Engine.hitEnemy)
@@ -786,13 +787,13 @@ module StatMap =
         | "support_spell_damage_spirit_cost_spell_damage_+%_on_full_energy_shield" ->
             one (Mod.inc (Damage AllDamage) v |> Mod.whenever (SkillIs Spell) |> Mod.whenever (WhileBuff "FullEnergyShield"))
         // Darkness (see Defence, takeDamage)
-        | "darkness_per_level" -> one (Mod.base' (Named "DarknessPerLevel") v)
+        | "old_darkness_per_level" -> one (Mod.base' (Named "DarknessPerLevel") v)
         // "Gain X% of Damage as Extra Chaos Damage per 20 Unreserved Darkness" (Engine.syncDarkness)
-        | "gain_%_damage_as_chaos_from_unreserved_darkness" ->
+        | "gain_%_damage_as_chaos_from_unreserved_old_darkness" ->
             Some(Mods [ for t in DamageType.all -> Mod.base' (GainAs(t, Chaos)) v |> Mod.whenever (PerStack("UnreservedDarkness", 20.0)) ])
-        | "maximum_darkness_+%" -> one (Mod.inc (Named "Darkness") v)
-        | "base_darkness_refresh_rate_ms" -> one (Mod.base' (Named "DarknessSeconds") (v / 1000.0))
-        | "darkness_refresh_rate_+%" -> one (Mod.inc (Named "DarknessSeconds") v)
+        | "maximum_old_darkness_+%" -> one (Mod.inc (Named "Darkness") v)
+        | "base_old_darkness_refresh_rate_ms" -> one (Mod.base' (Named "DarknessSeconds") (v / 1000.0))
+        | "old_darkness_refresh_rate_+%" -> one (Mod.inc (Named "DarknessSeconds") v)
         | "spirit_+_per_2_levels" -> one (Mod.base' (Named "SpiritPerTwoLevels") v)
         | "base_spirit_per_socketed_idol" -> one (Mod.base' (Named "Spirit") v |> Mod.whenever (PerStack("SocketedIdols", 1.0)))
         | "ascendancy_shaman_+_spirit_per_empty_charm_slot" -> one (Mod.base' (Named "SpiritPerEmptyCharmSlot") v)
@@ -984,12 +985,12 @@ module StatMap =
         | "stun_threshold_+%" -> one (Mod.inc (Named "StunThreshold") v)
         // "Every Rage also grants X% increased Stun Threshold"
         | "stun_threshold_+%_per_rage" -> one (Mod.inc (Named "StunThreshold") v |> Mod.whenever (PerStack("Rage", 1.0)))
-        | "stun_threshold_+_from_%_maximum_energy_shield" -> one (Mod.base' (Named "StunThresholdFromES") v)
+        | "add_%_maximum_energy_shield_to_stun_threshold" -> one (Mod.base' (Named "StunThresholdFromES") v)
         | "ailment_threshold_+" -> one (Mod.base' (Named "PlayerAilmentThreshold") v)
         | "ailment_threshold_+%" -> one (Mod.inc (Named "PlayerAilmentThreshold") v)
-        | "ailment_threshold_+_from_%_maximum_energy_shield" -> one (Mod.base' (Named "AilmentThresholdFromES") v)
+        | "add_%_maximum_energy_shield_to_ailment_threshold" -> one (Mod.base' (Named "AilmentThresholdFromES") v)
         | "freeze_threshold_+%" -> one (Mod.inc (Named "FreezeThreshold") v)
-        | "gain_%_maximum_energy_shield_as_freeze_threshold_+" -> one (Mod.base' (Named "FreezeThresholdFromES") v)
+        | "add_%_maximum_energy_shield_to_freeze_threshold" -> one (Mod.base' (Named "FreezeThresholdFromES") v)
         | "avoid_stun_%" -> one (Mod.base' (Named "AvoidStun") v)
         | "avoid_all_elemental_status_%" -> Some(Mods([ "Ignite"; "Chill"; "Freeze"; "Shock" ] |> List.map (fun a -> Mod.base' (Named("Avoid:" + a)) v)))
         | "base_avoid_ignite_%" -> one (Mod.base' (Named "Avoid:Ignite") v)
@@ -1055,18 +1056,18 @@ module StatMap =
               // Gems: an attack's own damage in place of the weapon's (a herald's explosion)
               "main_hand_weapon_minimum_physical_damage"; "main_hand_weapon_maximum_physical_damage"
               "spear_wall_cm_per_spear"; "nova_skills_cast_at_target_location"; "projectiles_barrage"; "poison_duration_is_skill_duration"
-              "channel_end_duration_as_%_of_attack_time"; "channel_skill_end_animation_duration_multiplier_permyriad"
+              "channel_end_duration_as_%_of_use_time"; "channel_skill_end_animation_duration_multiplier_permyriad"
               // Behaviours.minions, summons, totems: how many, how they come and go
               "skill_wolf_pack_size"; "base_number_of_totems_allowed"; "base_number_of_zombies_allowed"; "max_azmerian_swarms"
               "skill_grants_%_chance_to_summon_azmerian_swarm_on_kill_affected_by_elemental_ailment"
               "skill_grants_%_chance_to_summon_azmerian_swarm_on_hitting_unique_or_rare_enemy_affected_by_elemental_ailment"
               "skill_raging_spirits_max_per_action"; "ravenous_swarm_maximum_swarm_count"; "minion_base_resummon_time_ms"
-              "companion_takes_%_damage_before_you_from_support"; "explode_on_low_life_%_maximum_life_to_deal"; "base_totem_duration"
+              "support_loyalty_parent_damage_takes_%_from_companion_life"; "explode_on_low_life_%_maximum_life_to_deal"; "base_totem_duration"
               "active_skill_minion_1%_attack_speed_+%_per_X_player_dexterity"; "minion_1%_damage_+%_per_X_player_strength"
               "wardbound_minions_summon_minion_for_every_X_runic_ward_spent"; "wardbound_minion_maximum_number_of_casts"
               // Behaviours.warcry, curseDelay, impendingDoom, useRules (a skill's exposure)
               "seismic_cry_slam_skill_additional_aftershocks"; "warcry_empowers_per_X_monster_power"; "warcry_empowers_per_X_monster_power_mp_cap"
-              "curse_delay_duration_ms"; "trigger_vicious_hex_explosion_when_curse_ends"
+              "curse_delay_duration_ms"; "trigger_doom_blast_when_target_is_killed"
               "active_skill_all_elemental_exposure_magnitude"; "active_skill_all_elemental_exposure_compounding_magnitude"
               "active_skill_all_elemental_exposure_compounding_magnitude_cap"
               // Behaviours.spiritUses: what a gem reserves (Blasphemy per curse, the first minions
@@ -1092,7 +1093,7 @@ module StatMap =
         // energy a meta gem gains when a minion dies (Behaviours.metas), the flag of a gem whose
         // skill places totems (Behaviours.totems)
         | id when id.StartsWith "supported_" && id.Contains "_skill_gem_level_+" && (id.EndsWith "_other_supports" || id.EndsWith "_other_support") -> Some Structural
-        | "cast_on_minion_death_gain_1_energy_per_X_minion_relative_defensiveness_%" | "base_skill_summons_totems" -> Some Structural
+        | "cast_on_minion_death_gain_1_energy_per_X_minion_relative_defensiveness_%" | "base_skill_summons_ballista_totems" | "base_skill_summons_ancestor_totems" | "base_skill_summons_spell_casting_totems" | "base_skill_summons_generic_totems" -> Some Structural
         // Fist of War, Ancestral Call: "an Ancestral Boost every few seconds", with double effect (Behaviours.ancestralBoost)
         | "support_ancestral_slam_big_hit_max_count" | "ancestral_slam_interval_duration" | "double_ancestral_boost_effect"
         | "support_ancestral_call_strike_is_ancestral_boosted" | "ancestral_call_spirit_strike_interval_ms" -> Some Structural
@@ -1106,7 +1107,7 @@ module StatMap =
         | "your_mace_strike_melee_splash_chance_%" ->
             one (Mod.base' (Named "SplashChance") v |> Mod.whenever (SkillIs Strike) |> Mod.whenever (SkillIs Mace) |> Mod.whenever (Not(SkillIs Triggered)))
         // what culling with the skill gives (Behaviours.cullRules)
-        | "support_thrill_of_the_kill_buff_grant_%_added_lightning_attack_damage" | "support_thrill_of_the_kill_buff_base_duration_ms"
+        | "support_thrill_of_the_kill_buff_grant_%_added_lightning_damage" | "support_thrill_of_the_kill_buff_base_duration_ms"
         | "support_thrill_of_the_kill_buff_shock_chance_+%" | "support_culling_strike_threshold_+%_on_cull_for_seconds_from_code"
         | "skill_grant_X_frenzy_charges_against_normal_and_magic_monsters" | "skill_grant_X_frenzy_charges_against_rare_monsters"
         | "skill_grant_X_frenzy_charges_against_unique_monsters" | "skill_grant_X_power_charges_against_normal_and_magic_monsters"
@@ -1145,7 +1146,7 @@ module StatMap =
         // per different type of persistent minion, per minion: counted when the fight is set up
         | "minion_commanded_skill_damage_+%_per_different_persistent_minion_in_presence" ->
             one (Mod.inc (ForMinions(Damage AllDamage)) v |> Mod.whenever (SkillIs(Tag "Command")) |> Mod.whenever (PerStack("PersistentMinionTypes", 1.0)))
-        | "support_varied_troops_damage_+%_final_per_different_persistent_ominion" -> one (Mod.more (Damage AllDamage) v |> Mod.whenever (PerStack("PersistentMinionTypes", 1.0)))
+        | "support_undead_minion_damage_+%_final_per_different_persistent_undead_minion" -> one (Mod.more (Damage AllDamage) v |> Mod.whenever (PerStack("PersistentMinionTypes", 1.0)))
         | "damage_+%_per_active_minion" -> one (Mod.inc (Damage AllDamage) v |> Mod.whenever (PerStack("ActiveMinions", 1.0)))
         | "damage_+%_per_different_companion_in_presence" -> one (Mod.inc (Damage AllDamage) v |> Mod.whenever (PerStack("CompanionTypes", 1.0)))
         | "companions_you_control_gain_damage_+%_against_enemies_marked_by_you" ->
@@ -1634,8 +1635,8 @@ module StatMap =
         | "wind_dancer_damage_+%_final_per_stage" | "wind_dancer_area_of_effect_+%_final_per_stage" -> Some Structural
         | "wind_dancer_knockback_+%_final_per_stage" -> one (Mod.more (Named "KnockbackDistance") v |> Mod.whenever (PerStack("WindDancerStage", 1.0)))
         // Overwhelming Presence: monsters near you are easier to stun and to inflict ailments on
-        | "skill_overwhelming_pressure_aura_enemy_ailment_threshold_+%" -> one (Mod.more (Named "EnemyAura:AilmentThreshold") v)
-        | "skill_overwhelming_pressure_aura_enemy_stun_threshold_+%" -> one (Mod.more (Named "EnemyAura:PoiseThreshold") v)
+        | "skill_overwhelming_pressure_aura_enemy_ailment_threshold_+%_final" -> one (Mod.more (Named "EnemyAura:AilmentThreshold") v)
+        | "skill_overwhelming_pressure_aura_enemy_stun_threshold_+%_final" -> one (Mod.more (Named "EnemyAura:PoiseThreshold") v)
         | "damage_over_time_+%" -> one (Mod.inc (Named "DotDamage") v)
         | "damage_over_time_+%_final" -> one (Mod.more (Named "DotDamage") v)
         | "base_skill_effect_duration" | "spell_damage_modifiers_apply_to_skill_dot" -> Some Structural
@@ -1837,7 +1838,7 @@ module StatMap =
         // totems: more of them, and what each has for every one standing (Behaviours.totems)
         | "keystone_ancestral_bond" -> one (Mod.flag (Named "AncestralBond"))
         | "number_of_additional_totems_allowed" -> one (Mod.base' (Named "AdditionalTotems") v)
-        | "attack_skills_additional_ballista_totems_allowed" | "additional_ballista_totems_allowed" -> one (Mod.base' (Named "AdditionalBallistaTotems") v)
+        | "additional_attacking_totems_allowed" | "additional_ballista_totems_allowed" -> one (Mod.base' (Named "AdditionalBallistaTotems") v)
         | "totems_spells_cast_speed_+%_per_active_totem" -> one (Mod.base' (Named "TotemCastSpeedPerTotem") v)
         | "totems_attack_speed_+%_per_active_totem" -> one (Mod.base' (Named "TotemAttackSpeedPerTotem") v)
         | "totem_damage_+%_final_per_active_totem" -> one (Mod.base' (Named "TotemDamagePerTotem") v)

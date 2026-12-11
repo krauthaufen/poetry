@@ -51,7 +51,7 @@ module Tables =
             "SkillDamageBaseEffectiveness", 3.885209
             "SkillDamageIncrementalEffectiveness", 0.0
             "MaxHideoutDoodads", 750.0
-            "PassiveTreeJewelDistanceMultiplier", 1.2
+            "PassiveTreeJewelDistanceMultiplier", 0.84
             "PartyQuantityBonusPerAdditionalPlayer", 0.2
             "PartyQuantityBonusPerAdditionalPlayerTencent", 0.16
             "PartyQuantityBonusPerAdditionalPlayerHardMode", 0.2
@@ -93,6 +93,8 @@ module Tables =
             "BaseShockMagnitude", 20.0
             "ChillEffectMultiplier", 100.0
             "ChillMaxEffect", 50.0
+            "DrenchedShockChanceMultiplier", 50.0
+            "DrenchedFreezeBuildupMultiplier", 25.0
             "SellPriceMultiplier", 0.11
             "MobilePriceMultiplier", 0.25
             "UnidentifiedMagicMultiplier", 1.5
@@ -101,28 +103,38 @@ module Tables =
             "IdentifiedRareMultiplier", 2.0
             "AtlasPassiveRespecCost", 5000.0
             "EndgameStartLevel", 65.0
-            "BleedingHitDamagePercentPerMinute", 900.0
+            "BleedingHitDamagePercentPerMinute", 1800.0
             "IgniteHitDamagePercentPerMinute", 1200.0
             "PoisonHitDamagePercentPerMinute", 1200.0
-            "JaggedGroundMagnitude", -20.0
-            "BaseBleedingDuration", 5.0
+            "JaggedGroundMagnitude", -40.0
+            "BaseBleedingDuration", 8.0
+            "BaseBleedingDurationPlayer", 5.0
             "BaseChillDuration", 8.0
             "BaseChillDurationPlayer", 2.0
             "BaseShockDuration", 8.0
             "BaseShockDurationPlayer", 4.0
-            "BasePoisonDuration", 2.0
-            "BaseIgniteDuration", 4.0
+            "BasePoisonDuration", 4.0
+            "BaseIgniteDuration", 5.0
             "BaseBloodstainedAfterBleedingDuration", 6.0
             "BloodstainedMultiplierWhenMovingOrBleedingAggravated", 2.0
             "UnholyMightBaseMagnitude", 30.0
             "ImpalePercentage", 0.3
-            "ImpaleMaximumStacks", 60.0
+            "ImpaleMaximumStacks", 20.0
+            "BaseImpaleAOERadius", 15.0
+            "PoisonImpaleAoEDamagePercentage", 0.2
+            "SpectralImpaleAoEDamagePercentage", 0.6
+            "ElectrifiedImpaleAoEDamagePercentage", 0.4
+            "ElectrifiedImpaleAOEMoreElectrocutionBuildup", 800.0
             "PlayerAilmentThresholdLifeFactor", 0.5
             "BaseShieldRegenCooldownTimeMs", 4000.0
             "CullingStrikeNormalThreshold", 35.0
             "CullingStrikeMagicThreshold", 20.0
             "CullingStrikeRareThreshold", 10.0
             "CullingStrikeUniqueThreshold", 5.0
+            "OpeningStrikeNormalThreshold", 35.0
+            "OpeningStrikeMagicThreshold", 20.0
+            "OpeningStrikeRareThreshold", 10.0
+            "OpeningStrikeUniqueThreshold", 5.0
             "BaseRequiredEnemiesToBeConsideredSurrounded", 5.0
             "NumPetrifiedStacksToPetrify", 5.0
             "DefaultMaxEvadeChancePercent", 95.0
@@ -141,10 +153,19 @@ module Tables =
             "BaseMaximumRage", 30.0
             "BaseRageLossPerMinute", 300.0
             "BaseRageLossDelayMs", 4000.0
+            "CoatingBaseDurationMs", 20000.0
+            "BaseMaximumCoatings", 1.0
+            "WindBladePercentage", 0.2
+            "WindBladeMaximumStacks", 10.0
+            "WindBladeBaseDurationMs", 2000.0
+            "WindBladeHitFrequencyMs", 130.0
+            "WindBladeConsumedHitFrequencyMs", 110.0
             "ChronomancerDelayedSelfDamageDelayMs", 4000.0
             "SpellEchoCascadeDelayMs", 500.0
             "BaseWardRegenerationPercentPerMinute", 300.0
             "DefaultLowStatusThresholdPercent", 35.0
+            "ReadiedStancePreBufferTimeMs", 200.0
+            "ReadiedStancePostBufferTimeMs", 300.0
             "EffectiveMaxDamageForLeech", 40000.0
             "RitualOfferedTributeRequirement", 30000.0
             "RitualOfferedTributeRequirementQuest", 10000.0
@@ -152,10 +173,124 @@ module Tables =
             "BaseInfusionDurationMs", 20000.0
             "SupportGemGoldPrice", 228.0
             "LineageSupportGemGoldPrice", 9091.0
-            "DivinityInherentRegenPercentPerMinute", 1500.0
+            "DivinityInherentRegenPercentPerMinute", 800.0
             "OpenWeaknessHealthPercentage", 45.0
             "ExpeditionMonsterModRuneOpulentMoreIIROfRuneMods", 400.0
             "ExpeditionMonsterModRuneOpulentPowerMoreIIROfRuneMods", 400.0
+            "KnockbackMomentumSizeFactorNumerator", 22.0
+            "KnockbackMomentumSizeFactorDenominator", 14.0
+            "RupturedBleedingDurationMS", 99.0
+            "FragileRegrowthPercentLifeRecoveryOverTimePerStackLost", 10.0
+            "FragileRegrowthPercentManaRecoveryOverTimePerStackLost", 10.0
+            "JaggedGroundBaseDurationMs", 4000.0
+            "SunderedArmourIncreasedPhysicalDamageTaken", 25.0
+            "VampiricStrikePhysicalAttackDamageLeechedAsLifePermyriad", 3000.0
+            "VampiricStrikePhysicalDamagePlusPercentFinal", 30.0
+            "AncestralBoostDamagePlusPercentFinal", 30.0
+            "AncestralBoostAreaPlusPercent", 25.0
+            "PurifiedCorpseExplodeLifePercent", 10.0
+            "StealthMonsterDetectionRadius", 45.0
+            "StealthBlindedMonsterDetectionRadius", 15.0
+            "StealthUniqueMonsterDetectionRadius", 120.0
+            "StealthMonsterAlternateBehaviourDetectionRadius", 300.0
+            "StealthMonsterDetectionRadiusBaseHeight", 200.0
+            "StealthMonsterDetectionRadiusHeightVariationCap", 150.0
+            "StealthBaseDetectionTimeMs", 1250.0
+            "StealthDetectionMaximumSpeed", 60.0
+            "StealthDetectionGracePeriodTime", 0.5
+            "HighAlertEnemiesOnStealthBrokenRadius", 80.0
+            "HighAlertOnStealthBrokenDuration", 8.0
+            "HighAlertOnStealthDetectionRadiusPluspercent", 30.0
+            "HighAlertOnStealthAmbleChancePluspercent", 500.0
+            "StealthUseFlatFadeDuration", 3.0
+            "MoreArmourAndEvasionPerValour", 1.0
+            "ValourDurationSec", 20.0
+            "TrapBaseArmingTimeMs", 400.0
+            "TrapBaseExpirationDurationMs", 0.0
+            "TrapBaseDetectionRadius", 16.0
+            "TrapBaseLimit", 5.0
+            "LinkSkillMaxLinks", 5.0
+            "FortifiedDurationAfterBeingHitMs", 4000.0
+            "FortifiedLostRecentlyDurationMs", 4000.0
+            "BaseBrokenArmourDurationMs", 15000.0
+            "BasePlayerBrokenArmourDurationMs", 4000.0
+            "BaseShadeLifetimeMs", 6000.0
+            "BaseMaximumNumberOfShadesLimit", 3.0
+            "LunarisBoostPhysicalDamagePercentToConvertToCold", 100.0
+            "LunarisBoostFreezeBuildupPluspercent", 100.0
+            "LunarisBoostFreezeConsumptionsPlus", 1.0
+            "LunarisBoostAllDamagePercentToGainAsCold", 0.0
+            "HolyflameBoostPhysicalDamagePercentToConvertToFire", 100.0
+            "HolyflameBoostConsecratedGroundBaseDurationMs", 4000.0
+            "HolyflameBoostConsecratedGroundRadius", 25.0
+            "HolyflameBoostIgniteAlsoAppliesDamageTakenPluspercent", 20.0
+            "MeleeSplashAreaPluspercentFinalPerReckoningConsumed", 20.0
+            "BaseMaximumDarkness", 30.0
+            "BaseDarknessDecayDelayMs", 30000.0
+            "BaseDarknessLossPerMinute", 300.0
+            "BaseMoreDamagePerDarkness", 2.0
+            "DarknessPerInflictedImpaleOnEngulfedInDarknessEnemies", 1.0
+            "MaximumDarknessPerSecondFromImpale", 5000.0
+            "BaseDarknessFromRemnants", 3.0
+            "ForgedInFlameSlamsAllDamagePercentToGainAsFire", 25.0
+            "CoveredInAshFlammabilityOnSelfToApply", 100.0
+            "BaseOrdnanceDurationMs", 20000.0
+            "FarShadeSpawnDistanceMin", 15.0
+            "FarShadeSpawnDistanceMax", 30.0
+            "SnareIncreasedMeleeDamageTaken", 20.0
+            "ParryBaseDamageTakenPluspercentFinalMagnitude", 50.0
+            "ParryBaseDurationMS", 2000.0
+            "FragileRegrowthMaxBaseStacks", 10.0
+            "HeadhunterSpecialCorruptionModBuffDurationMs", 20000.0
+            "OverloadedAmmoMaximumAmmoPlusPercent", 50.0
+            "BloodwellMagnitudePerChargesMultiplier", 0.1
+            "MysticismBuffMoreSpellDamage", 15.0
+            "StolenSightBuffMoreAccuracy", 20.0
+            "StolenSightBuffMoreEvasion", 20.0
+            "StolenSightBuffIncreasedCriticalStrikeChance", 30.0
+            "PoisonCloudIgnitionDurationMs", 500.0
+            "NeurotoxinMultiplier", 80.0
+            "BaseNeurotoxinDuration", 8.0
+            "BaseParalysisDuration", 5.0
+            "BaseParalysisDurationPlayer", 3.0
+            "BaseParalysisMovementSpeedPluspercentFinalPlayer", -70.0
+            "BaseParalysisIncreasedChaosDamageTaken", 20.0
+            "BaseNeurotoxinImmunityAfterBeingParalysed", 12.0
+            "MaxNeurotoxinPercentAppliedPerHitVsUnique", 20.0
+            "MinNeurotoxinPercentAppliedPerHit", 1.0
+            "SatiationBasePercentDamageGainedAsPhysPerStack", 2.0
+            "SatiationBaseMaximumLifePlusPercentPerStack", 1.0
+            "SatiationBaseMaximumStacks", 10.0
+            "SatiationBaseDurationMs", 8000.0
+            "BaseAssassinCoinSlots", 2.0
+            "MaxAssassinCoinSlots", 4.0
+            "SupportLunarasGaleInitialDelayIsRepeatIntervalPercent", 33.0
+            "BaseMaximumOrdnance", 3.0
+            "AppliedOpenWeaknessExpandWhenBleedingPercentagePerSecond", 0.02
+            "MaxAppliedOpenWeaknesses", 6.0
+            "AppliedOpenWeaknessExtraPercentageOfMaxLifeWhenHeavyStunned", 8.0
+            "OpenWeaknessInherentDamageBonus", 20.0
+            "DarkguardPhysicalDamageTakenPlus", -1.0
+            "KillstreakDuration", 8.0
+            "AssasinNecroticPoisonDurationOverrideMs", 16000.0
+            "DeathsHarpReapersTouchGranted", 2.0
+            "FracturedModLevelRequirementMultiplier", 0.5
+            "DefaultMeleeTrailLength", 200.0
+            "CriticalWeaknessTotalCriticalStrikeChance", 100.0
+            "CriticalWeaknessBaseDurationMs", 8000.0
+            "HauntedIncreasedStealthDetectionRadius", -20.0
+            "HauntedMoreDamagingAilmentEffectOnSelf", 10.0
+            "BaseComboStacksDecayDelayMs", 6000.0
+            "SpectralShadePhysicalDamagePercentToConvertToChaos", 100.0
+            "ReapersTouchDuration", 6.0
+            "ViperBiteIndicatorRange", 80.0
+            "ViperBiteIndicatorDelayMs", 2000.0
+            "FesteringWoundsPoisonMagnitude", 2.0
+            "ConquerorsDefencePowerMultiplier", 50.0
+            "OvergrownMeleeTotemAdditionalAfterShockChancePercent", 25.0
+            "OvergrownMeleeTotemsAdditionalBranchingFissures", 1.0
+            "SlamsDestroyCorpsesBloodGroundRadius", 15.0
+            "SlamsDestroyCorpsesBloodGroundBaseDurationMs", 4000.0
         ]
 
     /// Metadata/Monsters/Monster.ot

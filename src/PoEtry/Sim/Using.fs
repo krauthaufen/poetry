@@ -17,7 +17,8 @@ let useTime env (actor: Actor) (skill: Skill) (w: World) =
     // "Skills take 5% longer to perform for each time they Repeat"
     let repeats = match barraged skill st with Some b when w.Time < b.Expires -> float b.Stacks | _ -> 0.0
     // "+1 second to Total Cast Time": added after speed
-    own.BaseTime / speed * (1.0 + Constants.longerPerRepeat * repeats + flickers skill st / (1.0 + Constants.flickerMoreSpeed / 100.0)) + Mods.sumBase ctx [ Named "FixedUseTime" ] db
+    // "Minimum Use Time is 0.65 seconds": speed cannot make the use shorter than that
+    max (Mods.sumBase ctx [ Named "MinimumUseTime" ] db) (own.BaseTime / speed * (1.0 + Constants.longerPerRepeat * repeats + flickers skill st / (1.0 + Constants.flickerMoreSpeed / 100.0))) + Mods.sumBase ctx [ Named "FixedUseTime" ] db
 
 /// Life spent on a skill can leave the life below half as a hit can: the life flask is
 /// drunk then, as when a hit leaves it there (`takeDamage`).

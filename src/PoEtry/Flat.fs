@@ -676,6 +676,7 @@ module Flat =
     let private qRageSkip = site MSkill Base (named "RageSkipChance")
     let private qSpeed = siteMult MSkill [ Speed ]
     let private qFixedUse = site MSkill Base (named "FixedUseTime")
+    let private qMinimumUse = site MSkill Base (named "MinimumUseTime")
     let private qExtraCost = site MSkill Base (named "ExtraCostPercentOfMaxMana")
     let private qManaCost = siteMult MSkill [ ManaCost ]
     let private qCostEfficiency = site MSkill Inc [ ManaCostEfficiency ]
@@ -5355,7 +5356,7 @@ module Flat =
         let barrage = s.P.BBarrage
         let repeats = if info.SpendsRepeats && (at s.A.BHas barrage) && (at s.A.BStacks barrage) > 0 && s.Time < (at s.A.BExpires barrage) then float (at s.A.BStacks barrage) else 0.0
         let flickers = if info.Flickers <= 0.0 then 0.0 else info.Flickers * float (stacksOf s (at s.P.BCharges 0))
-        let time = info'.Skill.BaseTime / speed * (1.0 + Constants.longerPerRepeat * repeats + flickers / (1.0 + Constants.flickerMoreSpeed / 100.0)) + sumQ ev qFixedUse
+        let time = max (sumQ ev qMinimumUse) (info'.Skill.BaseTime / speed * (1.0 + Constants.longerPerRepeat * repeats + flickers / (1.0 + Constants.flickerMoreSpeed / 100.0))) + sumQ ev qFixedUse
         release s
         time
 

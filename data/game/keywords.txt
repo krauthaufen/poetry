@@ -24,9 +24,9 @@ Strength provides an inherent bonus of +2 to maximum Life per 1 Strength.
 
 Strength does not grant damage to Skills or any other benefits except where specifically stated.
 Dexterity
-Dexterity is an Attribute required to use most equipment that grants Evasion Rating, as well as various range-aligned Weapons and Skills.
+Dexterity is an Attribute required to use most equipment that grants Evasion Rating, as well as various ranged-aligned Weapons and Skills.
 
-Dexterity provides an inherent bonus of +8 to Accuracy Rating per 1 Dexterity.
+Dexterity provides an inherent bonus of +6 to Accuracy Rating per 1 Dexterity.
 
 Dexterity does not grant damage to Skills or any other benefits except where specifically stated.
 Intelligence
@@ -36,15 +36,11 @@ Intelligence provides an inherent bonus of +2 to maximum Mana per 1 Intelligence
 
 Intelligence does not grant damage to Skills or any other benefits except where specifically stated.
 Bleeding
-Bleeding is an Ailment that deals Physical damage over time, and lasts 5 seconds by default. Damage from Bleeding bypasses Energy Shield
+Bleeding is an Ailment that deals Physical damage over time based on the Physical damage dealt by the inflicting Hit. By default, Bleeding lasts 5 seconds on players and 8 seconds on non-players. Damage from Bleeding bypasses Energy Shield.
 
-Bleeding deals an extra 100% damage while the target is moving, or if the Bleeding is Aggravated.
+Physical damage does not inherently inflict Bleeding — inflicting it requires a source of Bleeding chance.
 
-Physical damage from Hits Contributes to Bleeding Magnitude.
-
-Damage does not Contribute to Bleeding chance, so it cannot be inflicted without an explicit source of Bleeding chance.
-
-The base Magnitude of Bleeding is Physical damage per second equal to 15% of the Pre-mitigation Physical damage of the Hit that inflicted it. This magnitude is not further affected by any modifiers to the damage you deal.
+The base Magnitude of Bleeding is Physical damage per second equal to 30% of the Pre-mitigation Physical damage of the Hit that inflicted it. This magnitude is not further affected by any modifiers to the damage you deal. Bleeding deals an extra 100% damage while the target is moving, or if the Bleeding is Aggravated.
 
 Modifiers and Debuffs that affect the enemy's ability to mitigate damage (such as Shock) can affect the damage the enemy takes from Bleeding, but any such modifiers that specifically apply to Hit damage (such as Armour Break) do not affect Bleeding damage.
 Blind
@@ -60,7 +56,7 @@ You and Allies standing on your Consecrated Ground Regenerate 5% of their maximu
 Culling Strike
 Culling Strikes kill Normal enemies if their life is at 35% or below. Magic enemies are instead killed at 20%, Rare at 10% and Unique at 5%. These thresholds are checked before the damage of the Hit is applied.
 Decimating Strike
-Hits against Full Life Enemies remove between 5% and 30% of Life, before the damage of the Hit is applied.
+Having Decimating Strikes makes Opening Blows remove between 5% and 30% of Life, in addition to the damage of the Hit.
 Damage Types
 The damage types are Physical, Fire, Cold, Lightning and Chaos.
 Damaging Ailments
@@ -70,13 +66,15 @@ You take Chaos damage over time while standing in Desecrated Ground.
 Elemental Ailments
 Elemental Ailments are Ignite, Chill, Freeze, Shock, and Electrocute.
 Freeze
-Freeze is an Ailment that causes targets to be unable to move or act, and lasts 4 seconds by default.
+Freeze is an Ailment that causes targets to be unable to move or act. By default, Freeze lasts 4 seconds on non-players and 2 seconds on players.
 
 Cold damage from Hits Contributes to Freeze Buildup on enemies until they become Frozen.
+
+By default, Freeze can be Consumed 1 additional time from Rare enemies before being removed, or 2 additional times from Unique enemies.
 Hinder
-Hinder is a Debuff that Slows movement speed by 30% unless otherwise specified. Unless Specified, Hinder has a duration of 4 seconds.
+Hinder is a Debuff that Slows movement speed by 30% unless otherwise specified. Hinder lasts for 4 seconds by default.
 Ignite
-Ignite is an Ailment that deals Fire damage over time, and lasts for 4 seconds by default.
+Ignite is an Ailment that deals Fire damage over time, and lasts for 5 seconds by default.
 
 The chance for a Hit to Ignite a target is determined by the total Magnitude of Flammability on the target, including the amount added by that Hit.
 
@@ -114,10 +112,16 @@ Low Life
 A player or monster is on Low Life if it has 35% of its Maximum Life or less.
 Low Mana
 You are on Low Mana if you have 35% of your Maximum Mana or less.
+High Mana
+You are on High Mana if you have 65% of your Maximum Mana or more.
 Lucky
 Lucky things are rolled twice and the better result used.
 Maim
 Maimed enemies suffer from 30% Slower Movement Speed and 15% reduced Evasion Rating. Maim lasts for 4 seconds unless otherwise specified.
+Snared
+Snared is a Debuff which causes targets to take 20% increased Melee Damage. Snaring targets also Maims them for 4 seconds, and Snared lasts for as long as that Maim affects them.
+
+Modifiers to the Magnitude or Effect of Maim also apply to Snared.
 Mana Leech
 When you deal damage with a Hit, Mana Leech causes you to recover an amount of Mana to a percentage of the damage dealt, over a period of one second.
 
@@ -141,7 +145,7 @@ Ailments that do not deal damage are Chill, Freeze, Shock, and Electrocute.
 Overkill
 Overkill damage is any damage from a Hit in excess of the enemy's remaining Life when it is killed.
 Poison
-Poison is an Ailment that deals Chaos damage over time, and lasts 2 seconds by default. Damage from Poison bypasses Energy Shield.
+Poison is an Ailment that deals Chaos damage over time, and lasts 4 seconds by default. Damage from Poison bypasses Energy Shield.
 
 Physical and Chaos damage from Hits Contribute to Poison Magnitude.
 
@@ -150,10 +154,16 @@ Damage does not Contribute to Poison chance, so it cannot be inflicted without a
 The base Magnitude of Poison is Chaos damage per second equal to 20% of the Pre-mitigation Physical and Chaos damage of the Hit that inflicted it. This magnitude is not further affected by any modifiers to the damage you deal.
 
 Modifiers and Debuffs that affect the enemy's ability to mitigate damage (such as Shock) can affect the damage the enemy takes from Poison, but any such modifiers that specifically apply to Hit damage (such as Penetration) do not affect Poison damage.
+Necrotic Poison
+Necrotic Poison behaves identically to regular Poison, except that Necrotic Poison does not count towards the maximum number of Poisons that can affect a target. This means that any number of Necrotic Poisons can affect a target at the same time, in addition to regular Poisons. Necrotic Poison also cannot be Spread.
+
+A target can only be affected by a single Necrotic Poison from gas clouds at a time.
 Rage
 Rage grants 1% more Attack damage per 1 Rage. By default, you have 30 maximum Rage and lose 1 Rage every 0.2 seconds. Rage loss is paused for 4 seconds upon gaining Rage, or after taking damage.
 
 Only one Hit every 0.5 seconds can cause you to gain Rage.
+
+Rage and Darkness fight for control of your emotions. Gaining Rage while you have Darkness will cause you to lose Darkness if there isn't space for both, and vice versa.
 Recently
 Recently refers to the past 4 seconds.
 Shapeshifting
@@ -201,7 +211,7 @@ Physical damage, and player (but not monster) Melee Damage, each have 50% more L
 Heavy Stun
 Heavy Stuns occur when a target's Stun bar is filled, interrupts the target's current action and prevent them from taking actions for a few seconds. Hits cause Heavy Stun buildup based on the damage dealt. Players and their Minions usually cannot be Heavily Stunned, but players can receive Heavy Stun buildup where specifically mentioned while taking specific actions (such as raising their Shield, Parrying with a Buckler, or riding a mount).
 
-While an enemy is Heavy Stunned, they cannot act and count as Immobilised. It will also be harder to Heavy Stun them again for a short time afterwards.
+While an enemy is Heavy Stunned, they cannot act. It will also be harder to Heavy Stun them again for a short time afterwards.
 
 Physical damage, and player (but not monster) Melee Damage, each cause 50% more Heavy Stun buildup. For players, these bonuses are multiplicative with each other.
 Player Heavy Stun
@@ -210,10 +220,14 @@ Electrocution
 Electrocution is an Ailment that interrupts the target's actions and prevents them performing any action, and lasts 5 seconds by default.
 
 Only Lightning damage from Hits with specific skills or effects Contributes to Electrocution Buildup on enemies until they become Electrocuted. Other sources of Lightning damage will not build up towards Electrocution.
-Pinned
-Certain skills and effects allow damage to build up Pinned. Once this build up passes the enemy's Pinned Threshold, they are Pinned, preventing them moving, being moved or Evading for 3 seconds. They are also Light Stunned when they become Pinned.
 
-Pinned targets count as Immobilised.
+By default, Electrocution can be Consumed 1 additional time from Rare enemies before being removed, or 2 additional times from Unique enemies.
+Pinned
+Certain skills and effects allow damage to build up Pinned. Once this build up passes the enemy's Pinned Threshold, they are Pinned, preventing them moving, being moved or Evading. They are also Light Stunned when they become Pinned.
+
+Pinned lasts for 3 seconds by default, or 2 seconds on players.
+
+By default, Pin can be Consumed 1 additional time from Rare enemies before being removed, or 2 additional times from Unique enemies.
 Overwhelm
 Overwhelm negates a certain amount of the target's Physical damage reduction, but never more than the total Physical damage reduction the target has.
 Melee
@@ -240,7 +254,6 @@ Block
 Blocking completely prevents the damage of an incoming Hit.
 
 You will still take any Stun from the Blocked hit. You can't Block while Stunned or Frozen.
-
 Some Skills used by Bosses cannot be blocked. These are indicated by a red glow and audio cue during the windup of the Skill.
 Chance to Block
 Chance to Block only includes modifiers that are explicitly chance-based. Guaranteed Block (such as raising your Shield) does not affect your Chance to Block.
@@ -265,7 +278,9 @@ Most modifiers to Critical Hit Chance are percentage based. For example, gaining
 Critical Damage Bonus
 Multiplies the damage dealt by Critical Hits. Default value is +100% (i.e. twice as much damage).
 Jagged Ground
-Jagged Ground Slows the movement speed of enemies in its area by 20%.
+Jagged Ground Slows the movement speed of enemies in its area by 40%.
+
+Jagged Ground has a base duration of 4 seconds, unless specified otherwise.
 Totems
 Totems are allied constructs which use skills for you. Totems are not Minions and their skills benefit from your stats, though they have their own defensive stats and can be damaged or killed.
 
@@ -282,6 +297,8 @@ Magic: 2
 Rare: 5
 
 Unique monsters always have 20 Power.
+
+In the extremely unusual case of a player character's Power being relevant, they have 1 Power.
 Armour
 Armour reduces Damage taken from Hits. By default, Armour only applies to Physical Damage.
 
@@ -293,19 +310,23 @@ A Frozen target cannot move or act. Targets become Frozen when they reach 100% F
 Evasion
 Evasion Rating grants a chance to Evade enemy Hits, preventing them from Hitting you at all. Exact chance to Evade also depends on the attacker's Accuracy.
 Accuracy
-Accuracy is used to hit a target with an Attack, and is checked against the targets Evasion to determine that chance.
+Accuracy is used to hit a target with an Attack, and is checked against the target's Evasion to determine that chance.
 
 Player Attacks incur an Accuracy penalty based on distance from the origin of the damage to the target, with no penalty for targets within 2 metres and up to 90% less Accuracy for targets further than 9 metres away.
 Energy Shield
 Energy Shield protects your Life by taking damage instead. Rapidly Recharges if you don't lose Energy Shield for a short time.
 Chaos damage removes twice as much Energy Shield.
 Damage from Bleeding and Poison bypasses Energy Shield to remove Life directly.
+Primed for Immobilisation
+Normal enemies are Primed for Immobilisation when they have at least 40% Freeze, Electrocution, Heavy Stun or Pin buildup. Magic enemies are instead Primed at 50% buildup, Rare at 60%, and Unique at 70%.
 Primed for Electrocution
 Normal enemies are Primed for Electrocution when they have at least 40% Electrocution buildup. Magic enemies are instead Primed at 50% buildup, Rare at 60%, and Unique at 70%.
 Primed for Stun
 Normal enemies are Primed for Stun when they have at least 40% Heavy Stun buildup. Magic enemies are instead Primed at 50% buildup, Rare at 60%, and Unique at 70%.
 Primed for Freeze
 Normal enemies are Primed for Freeze when they have at least 40% Freeze buildup. Magic enemies are instead Primed at 50% buildup, Rare at 60%, and Unique at 70%.
+Primed for Pin
+Normal enemies are Primed for Pin when they have at least 40% Pin buildup. Magic enemies are instead Primed at 50% buildup, Rare at 60%, and Unique at 70%.
 Iron Reflexes
 Converts all Evasion Rating to Armour.
 Slow
@@ -335,17 +356,28 @@ Spells have their own base damage, cast speed and Critical Hit chance determined
 Attacks
 Attacks are skills that directly damage enemies, usually using your equipped Martial Weapon. Spells are not Attacks.
 
-The base damage, attack speed and critical hit chance of an attack are determined using your Martial Weapon's stats unless the skill says otherwise.
+The base damage, attack speed and Critical Hit chance of an attack are determined using your Martial Weapon's stats unless the skill says otherwise.
 
 Attacks do not necessarily deal Physical damage — they can deal any damage type.
 Traps
-Traps are Two-Handed ranged weapons that require Dexterity and Intelligence to equip. Traps cannot be used to Attack directly.
+Traps are Two-Handed ranged weapons that require Dexterity and Intelligence to equip.
 
-Throwing a Trap places it on the ground, where it can either be detonated manually or triggered by Close by enemies depending on the Trap type.
+Traps cannot be used to Attack directly. Instead, they can be thrown to a target location, where they will arm after a short delay. Once it is armed, nearby enemies will Trigger the Trap. Trap Skills tend to be area of effect explosions, and have cooldowns that can store multiple uses.
+
+By default:
+• Traps arm 0.4 seconds after landing, affected by modifiers to Detonation Time
+• Armed Traps Trigger if there is an enemy within 1.6 metres of them
+• Your Trap Limit is 5
+
+Traps will not Trigger while you are in Stealth, but throwing a Trap does not break Stealth. Entering Stealth causes Traps to regain a cooldown use.
+
+If multiple Traps would Trigger at the same time (such as when you break Stealth), they Trigger in the order in which they were placed with a short delay between each.
 Withered
-Withered applies 5% increased Chaos damage Taken, and can be inflicted up to 10 times.
+Withered applies 5% increased Damage Over Time Taken, and can be inflicted up to 10 times.
 Crushed
 Crushed lowers Physical Damage Reduction by 15%. This can result in Physical Damage Reduction being negative, causing more damage to be taken.
+
+It lasts for 4 seconds by default.
 Crushing Blows
 Crushing Blows cause a Heavy Stun on enemies that are Primed for Stun.
 Brittle
@@ -353,9 +385,9 @@ Hits have up to +6% Critical Hit Chance against Brittle enemies, based on the Co
 Quest Item
 Quest items are used to progress the story. They cannot be sold or stashed, but can be discarded. Discarded quest items can be reobtained from their original source.
 Swords
-Swords are Melee weapons that can be One-Handed or Two-Handed. Swords require Strength and Dexterity to equip.
+Swords are Melee weapons that can be One-Handed or Two-Handed. Swords require Strength and Dexterity to equip. Wielding a One-Handed Sword in your Off Hand grants Parry.
 
-Sword Attacks are commonly related to elemental damage.
+Many Sword Attacks can be strung together into flowing combos.
 Maces
 Maces are Melee weapons that can be One-Handed or Two-Handed. Maces require Strength to equip.
 
@@ -379,7 +411,7 @@ Bows can Attack from long range and with high mobility using a variety of skills
 Daggers
 Daggers are One-Handed Melee weapons that require Dexterity and Intelligence to equip.
 
-Dagger Attacks are commonly related to ambushing or debilitating enemies. Some blade-related Spells also require a Dagger.
+Dagger Attacks often take advantage of unaware or incapacitated enemies, and some inflict Poison.
 Staves
 Staves are Two-Handed Spellcasting weapons that require Intelligence to equip.
 Staves cannot be used to Attack. However, they grant inbuilt Spells based on the staff type and powerful bonuses to spells.
@@ -394,13 +426,21 @@ Talismans allow you to use Shapeshifting Skills associated with the Talisman's c
 
 While you have a Talisman in your active weapon set you will Shapeshift into its associated form. As a result, Skills that cannot be used in a Shapeshift form cannot be used with Talismans. Triggered Skills and Persistent Skills will continue to function.
 Shields
-Shields are defensive items that are equipped in your off hand, usually granting Armour. While holding a Shield you have a chance to passively Block. Shields also grant a Skill that lets you Block incoming Hits more actively, either raising your Shield to absorb the Hit or Parrying the Hit depending on the type of Shield.
+Shields are defensive items that are equipped in your off hand, usually granting Armour. While holding a Shield you have a chance to passively Block. Shields also grant a Blocking Skill that lets you Block incoming Hits more actively, either raising your Shield to absorb the Hit or Parrying the Hit depending on the type of Shield.
 
-Bucklers are a special type of Shield that do not grant any Armour and can Parry enemy skills instead of being raised to Block.
+There are multiple types of Shields — Tower Shields, Crest Shields, Targes and Bucklers.
 Armoured Shields
 Armoured Shields are any Shields that grant the player Armour — that is, any type of Shield other than Bucklers.
+Parrying Shields
+Parrying Shields are any Shields that can be used to Parry — that is, Bucklers or Targes.
+Tower Shields
+Tower Shields are a type of Shield that grant Armour and can be Raised to Block enemy Hits.
 Bucklers
-Bucklers are a special type of Shield that do not grant any Armour and can Parry enemy skills instead of being raised to Block.
+Bucklers are a type of Shield that only grant Evasion Rating, and can Parry enemy Skills.
+Targes
+Targes are a type of Shield that grant Evasion Rating as well as Armour, and can Parry enemy Skills.
+Crest Shield
+Crest Shields are a type of Shield that grant Energy Shield as well as Armour, and can be Raised to Block enemy Hits.
 Foci
 Foci are armour items that are equipped in your off hand and require Intelligence to equip.
 
@@ -410,7 +450,7 @@ Quarterstaves are Two-Handed Melee weapons that require Dexterity and Intelligen
 
 Quarterstaff Attacks often focus on high mobility in combat.
 Spears
-Spears are One-Handed Melee weapons that require Strength and Dexterity to equip. Spears cannot be dual wielded.
+Spears are One-Handed Melee weapons that require Strength and Dexterity to equip. Spears cannot be Dual Wielded.
 
 Spear combat is often a mix of both ranged and Melee, as many spear skills enable you to throw your spear.
 Crossbows
@@ -440,7 +480,7 @@ Spirit is a reserve of power used to activate and maintain skills with permanent
 
 Weapon Sets can have differing amounts of available Spirit, due to weapons with Spirit (such as Sceptres), Weapon Set Passive Skills, or Persistent Skills that are active in specific Weapon Sets.
 One-Handed
-One-handed weapons can be placed in the main weapon slot. Some one-handed weapon types can be dual wielded in both main and off hand weapon slots.
+One-handed weapons can be placed in the main weapon slot. Some one-handed weapon types can be Dual Wielded in both main and off hand weapon slots.
 Two-Handed
 Two-handed weapons take up both weapon slots when equipped.
 Allies
@@ -449,6 +489,8 @@ Your allies include other players, Minions, and any other entity that fights alo
 You do not count as your own Ally.
 Dual Wielding
 Dual Wielding refers to using two Martial Weapons, one in each hand.
+
+Dual Wielding does not confer any passive benefits, but many Attacks change their behaviour while Dual Wielding. Attacks that do not specify their Dual Wielding behaviour will alternate which weapon is used each time you Attack.
 Minions
 Minions are summoned Allies which will accompany and fight alongside you. Persistent Minions will reserve a portion of Spirit while active.
 Warcries
@@ -498,7 +540,7 @@ Other Damage is not considered Unarmed Damage, even if you are Unarmed while dea
 Orb Skills
 Orb Skills create lasting effects at a location which damage enemies in an area around them.
 Exposure
-Exposure is a type of Debuff that lowers the affected enemy's Total Elemental Resistances. By default it lowers Resistances by -20% and lasts for 4 seconds, though some sources of exposure can override these values. Like most sources of lowering Resistances, this can cause the enemy's Resistance to become negative.
+Exposure is a type of Debuff that lowers the affected enemy's Total Elemental Resistances. By default it lowers Resistances by -30% and lasts for 4 seconds, though some sources of exposure can override these values. Like most sources of lowering Resistances, this can cause the enemy's Resistance to become negative.
 
 Higher Rarity enemies are less affected by Exposure:
 
@@ -535,8 +577,8 @@ Light Radius
 Your Light Radius determines the distance from your character which will be illuminated in dark areas, and the radius within which terrain and points of interest are revealed on the map.
 Item Rarity
 Items can be Normal (grey), Magic (blue), Rare (yellow) or Unique (brown). Item Classes which do not have these rarities, such as Currency, have individual rarity for each item.
-Magic items can have 2 Modifiers; a Prefix and a Suffix.
-Rare items can have up to 6 Modifiers; 3 Prefixes and 3 Suffixes.
+Magic items can have up to 2 Modifiers — 1 Prefix and 1 Suffix.
+Rare items can have up to 6 Modifiers — 3 Prefixes and 3 Suffixes.
 More powerful and dangerous enemies are more likely to drop rarer Items.
 Shatter
 Frozen enemies Shatter when killed, destroying their corpse.
@@ -545,19 +587,25 @@ Penetration causes the target's corresponding Resistance to be treated as lower 
 
 Since Penetration only affects Hits and applies to the target's defensive stats rather than your own offensive stats, it does not affect damage with Ailments.
 Armour Break
-Some Skills, Items, Support Gems and other effects can Break Armour, which lowers a target's Armour by a specified amount. If this brings the target's Armour value to 0, their Armour is Fully Broken for 12 seconds, or 4 seconds for players. On top of not benefitting from Armour, non-player targets with Fully Broken Armour take 20% increased Physical damage from Hits.
+Some Skills, Items, Support Gems and other effects can Break Armour, which lowers a target's Armour by a specified amount. If this brings the target's Armour value to 0, their Armour is Fully Broken for 15 seconds, or 4 seconds for players. On top of not benefitting from Armour, non-player targets with Fully Broken Armour take 25% increased Physical damage from Hits.
 
 Players Break 3 times Armour against Normal Monsters and 2 times Armour against Magic Monsters.
 Armour Break below 0
 Enemies with Armour Broken below 0 have negative Armour. This means they take more Physical damage from Hits. Armour broken below 0 is capped by the enemy's base Armour.
+Missing Armour
+Missing Armour is the amount of Armour you have lost due to it being Broken.
+
+While your Armour is not yet Fully Broken, this is equal to the amount of Broken Armour inflicted on you.
+
+While your Armour is Fully Broken, this is equal to the full amount of Armour you would have, if it was Unbroken. This means gaining or losing Armour while Fully Armour Broken changes how much Missing Armour you have.
 Channelling
 Channelling Skills can be held down to gain power or continue using the Skill for a longer period of time.
 Remote Skills
 Remote Skills are Skills that are performed for you by a different entity, such as a Totem, Trap, or Clone. Minions are not Remote Skills.
 Ancestral Boost
-An Ancestrally Boosted Slam has 30% more damage and 25% increased area of effect, and an Ancestrally Boosted Strike will target 2 additional Enemies. Triggered Skills cannot be Ancestrally Boosted. Ancestrally Boosted Attacks count as being Empowered.
-Ancestral Boosted Spells
-An Ancestrally Boosted Spell has 30% more damage and 25% increased area of effect. Triggered Skills cannot be Ancestrally Boosted.
+Ancestral Boost is a Boost which can Empower different skills in different ways:
+• Ancestrally Boosted Strikes summon two ancestral spirits that Echo the Strike.
+• Other Ancestrally Boosted Skills have 30% more damage and 25% increased area of effect.
 Buffs
 Buffs are effects that boost a player or monster's stats for a duration or while a condition is met.
 
@@ -571,7 +619,9 @@ Persistent Skills are toggled in the Skills Panel instead of being used normally
 Effect Consumption
 Multiple effects on enemies can be Consumed. Only one Consumption benefit can occur at once, and Consumption effects from Skills will take priority over those from other sources.
 
-Consuming a Debuff on an enemy causes the enemy to be immune to that Debuff for 1 seconds.
+Consuming a Debuff on an enemy causes the enemy to be immune to that Debuff for 1 second.
+
+Some effects allow Debuffs you inflict to be Consumed multiple times before actually being removed. In these cases, the enemy does not become immune until the Debuff has been Consumed enough times to fully remove it.
 Orb of Alteration
 Reforges a Magic item with new random modifiers.
 Artificer's Orb
@@ -581,7 +631,13 @@ Auras apply Buffs to Allies within a radius, or Debuffs to enemies within a radi
 Stormsurge
 Each Stormsurge on this Weapon grants 3% of damage Gained as Extra Lightning damage for 5 seconds. Maximum 10 Stormsurge.
 Reviving Minions
-Reviving Minions heal after avoiding damage for a short time, and automatically revive after a short delay when killed. This delay is reset whenever another Reviving Minion dies.
+Reviving Minions automatically revive when killed, after a short delay.
+
+Each Minion that dies adds up to 8 seconds to the Reviving Minion timer, proportionately scaled based on how many minions have died since the timer started.
+
+For example, the 1st Minion death starts the timer at 8 seconds, the 2nd Minion death adds 4 seconds (8/2), the 3rd Minion death adds 2.67 seconds (8/3), and so on, with each addition to the timer capped at the maximum 8 seconds.
+
+Reviving Minions will rapidly heal if they have not taken damage for 8 seconds.
 Quality
 Quality grants small bonuses to an item depending on the type of item, up to a default maximum of 20%.
 
@@ -601,7 +657,7 @@ This Skill has an effect that applies to every target in its area, rather than p
 
 Areas of Effect that originate from a target hit by a Skill will add that target's size to their radius.
 Duration Skills
-This Skill has a Duration that can be modified.
+Duration Skills have a Duration that can be modified.
 Detonator Skills
 Detonator Skills can cause flammable gas, Oil, explosives, and similar effects to explode on contact.
 Nova Skills
@@ -623,22 +679,25 @@ Some skills and other effects may also deal your thorns damage to enemies at oth
 Ignited Ground
 Ignited Ground repeatedly inflicts Flammability on enemies as long as they are standing on it, Igniting them when it reaches 50%. By default, Ignited Ground lasts for 4 seconds and has a radius of 2 metres unless otherwise specified.
 Critical Weakness
-Critical Weakness causes hits against affected targets to have +0.5% to Critical Hit Chance, and can stack up to 20 times. If not otherwise specified, each stack lasts for 4 seconds.
+Critical Weakness causes hits against affected targets to have +1% to Total Critical Hit Chance, and can stack up to 10 times. If not otherwise specified, each stack lasts for 8 seconds.
 Elemental Ground Surfaces
 Elemental Ground Surfaces include Shocked Ground, Chilled Ground, and Ignited Ground.
 Crossbow Ammunition Skills
 Using a Crossbow Ammunition Skill replaces your Crossbow's basic Attack with the skill indicated. The Ammunition Skill itself does not fire the Ammunition, only load it into your Crossbow. Most Crossbow Ammunition Skills that directly Hit enemies have Knockback.
+
+Ammunition requires periodic Reloading in order to keep firing.
 Monster Modifiers
 Magic and Rare Monsters have Modifiers which will augment them in many ways, making them more rewarding, but also more powerful and deadly. Magic Monsters will normally have a single Monster Modifier, whereas Rare Monsters have up to 4 by default.
 
-Each Monster Modifier grants at least 100% increased Rarity of Items Dropped, and can grant the Monster additional abilities or permanant buffs.
+Each Monster Modifier grants at least 100% increased Rarity of Items Dropped, and can grant the Monster additional abilities or permanent buffs.
 
 Monster Modifier Chance increases the potential number of Rare Monster Modifiers with each modifier above 4 requiring twice as much Modifier Chance. Monster Modifier Chance above the maximum number of modifiers increases the chance Rare monsters will have maximum modifiers.
 
 Other mechanics such as Azmeri Spirits, Essences and Delirium can add additional Monster Modifiers to monsters of any rarity.
 Unwavering Stance
 Cannot be Light Stunned
-Cannot Dodge Roll or Sprint
+Hits taken while Sprinting only cause 35% Heavy Stun buildup
+Movement Speed bonus from Sprinting is halved
 Eldritch Battery
 Converts 100% of maximum Energy Shield to maximum Mana
 Doubles Mana Costs
@@ -658,9 +717,9 @@ Leech Life 67% less quickly
 Cannot Recover Life other than from Leech
 Life Leech effects are not removed when Unreserved Life is Filled
 Pain Attunement
-30% less Critical Damage Bonus when on Full Life
-30% more Critical Damage Bonus when on Low Life
-Hex Master
+Deal 20% more Damage for 8 seconds when you are Hit by an Enemy while on Low Life
+Hits against you have 50% more Critical Damage Bonus
+Whispers of Doom
 You can apply an additional Curse
 Double Activation Delay of Curses
 Glancing Blows
@@ -682,7 +741,7 @@ Avatar of Fire
 75% of Damage Converted to Fire Damage
 Deal no Non-Fire Damage
 Scarred Faith
-5% of Physical Damage prevented Recouped as Energy Shield per enemy Power
+5% of Physical Damage prevented Recouped as Energy Shield per monster Power
 Energy Shield does not Recharge
 You cannot Recover Energy Shield from Regeneration
 You cannot Recover Energy Shield to above Armour
@@ -698,13 +757,33 @@ Unarmed Attacks that would use an Equipped Quarterstaff's damage have:
 • Base Unarmed Physical damage replaced with damage based on their Skill Level
 • 1% more Attack Speed per 75 Item Evasion on Equipped Armour Items
 • +0.1% to Critical Hit Chance per 10 Item Energy Shield on Equipped Armour Items
+Emergency Aid
+Your Companions use your Life Flasks when reaching Low Life
+Wayfarer
++5 to Armour and Evasion Rating per Waypoint Discovered
++1% to Elemental Resistances per Waypoint Discovered
++50% Exploration Radius
+Exploration Radius
+Exploration radius is the radius around you at which the map is revealed as you travel through areas.
+Feral
+Shapeshifting Skills may be used with any Martial Melee Weapon
+Cannot Dual Wield
 Chaos Inoculation
 Maximum Life is 1
 Immune to Chaos Damage and Bleeding
 Martial Weapons
-Martial Weapons can be used to Attack. Axes, Bows, Claws, Crossbows, Daggers, Flails, Maces, Quarterstaves, Spears, Swords, and Talismans are Martial Weapons.
+Martial Weapons can be used to Attack. Axes, Bows, Claws, Crossbows, Daggers, Flails, Maces, Quarterstaves, Spears, Swords, Talismans and Traps are Martial Weapons.
 Sacrifice
 Sacrificing is loss of a resource (commonly Life, Mana or Energy Shield) that does not count as taking damage. You cannot Sacrifice a resource you do not have. Sacrificing Life cannot reduce you below 1 Life, but Sacrifices you cause on others (such as Sacrificing Minion Life) can lead to their death.
+Death's Chords
+Using Projectile Attacks while wielding Death's Harp advances Death's Chords. Each Chord provides a different benefit:
+1st  - Hits with this Attack inflict Bleeding
+2nd - Hits with this Attack Impale targets
+3rd - Hits with this Attack are always Critical Hits
+4th - This Attack Leeches 100% of Hit Damage as Life
+5th - Arrows from this Attack Pierce all targets
+6th - You gain 2 Reaper's Touch
+7th - Grants all previous Chord effects
 Travel Skills
 Travel Skills cover a large amount of distance without needing to target an enemy. If you have multiple Travel Skills with cooldowns, their cooldowns are shared.
 Eternal Youth
@@ -732,9 +811,8 @@ Cannot use Charms
 30% more Recovery from Flasks
 Arcane Surge
 Arcane Surge grants 15% increased Cast Speed and 20% more Mana Regeneration Rate.
-Arcane Surge
-Arcane Surge grants 15% increased Cast Speed and 20% more Mana Regeneration Rate.
-It lasts for 4 seconds by default.
+
+It lasts for 8 seconds by default.
 Invoke
 Invoked Skills are those Triggered by Invocation Skills.
 Meta Gems
@@ -748,10 +826,19 @@ Finality is a Buff that grants 100% increased Critical Hit Chance with Final Str
 
 Skills cannot gain Combo while you have Finality.
 Corrupted Blood
-Corrupted Blood is a Debuff that deals Physical damage over time.
-Up to 10 Corrupted Blood debuffs can be inflicted on each target.
+Corrupted Blood is a Debuff that causes additional Life Loss when taking damage. By default, a player or monster can only have Corrupted Blood inflicted on them up to to half their maximum Life.
 
-Corrupted Blood is not Bleeding and is not affected by any stats related to Bleeding.
+Losing Life due to taking damage removes an equal amount of Corrupted Blood to double the amount of Life lost. If the damage causes more Life Loss than the amount of Corrupted Blood that can be removed, the excess is not doubled.
+
+Excess Life Recovery will harmlessly remove Corrupted Blood.
+
+Hits that inflict Corrupted Blood cannot also remove Corrupted Blood with their damage.
+Petrified Blood
+Petrified Blood is a Buff which lasts for 10 seconds.
+
+It grants additional Armour equal to your Unreserved maximum Life, and prevents 20% of the Life Loss  that results from taking Hit damage, then causes you to lose 150% of the Life Loss prevented this way over the next 4 seconds.
+Corrupting
+Corrupting Hits inflict Corrupted Blood equal to 100% of the Damage dealt.
 Aggravated Bleeding
 Bleeding that has been Aggravated always treats the target as moving, which causes it to deal 100% extra damage.
 
@@ -803,7 +890,7 @@ Once all Checkpoints have been activated and the Map is completed, all remaining
 Waypoints
 Waypoints are a form of saving your progress through Wraeclast. Most areas (though not all) will have one, and they can be used to quickly travel from area to area. Reaching a Waypoint will refill your Life, Mana, Flasks and Charms.
 Elemental Ailment Threshold
-A higher Elemental Ailment Threshold makes it less likely that being Hit by Elemental Damage will apply the relevant Ailment, as well as lowering the amount of Freeze and Electrocute buildup recieved. A lower Elemental Ailment Threshold makes it more likely, and increases buildup of Freeze and Electrocute recieved. By default a player's Ailment Threshold is equal to half their Life.
+A higher Elemental Ailment Threshold makes it less likely that being Hit by Elemental Damage will apply the relevant Ailment, as well as lowering the percentage of Freeze and Electrocute buildup received. A lower Elemental Ailment Threshold makes it more likely, and increases buildup of Freeze and Electrocute received. By default a player's Ailment Threshold is equal to half their Life.
 Maximum Resistances
 The default maximum for Elemental or Chaos resistances is 75%. Maximum resistances cannot be raised above 90%.
 Resonance
@@ -817,7 +904,7 @@ Some skills and effects have a chance to apply Daze to enemies on Hit.
 
 Daze lasts for 8 seconds, and a Dazed enemy will take 50% more Stun Buildup. There are also a number of Skills, Effects, and other mechanics which interact with Daze for various benefits.
 Combo
-Combo is a counter on some Skills that can be required to use the Skill or grant extra effects. Skills gain Combo when you Strike Enemies. Combo will fall off after a short time without this happening.
+Combo is a counter on some Skills that can be required to use the Skill or grant extra effects. Skills gain Combo when you Strike Enemies, and lose all Combo if they do not gain any Combo for 6 seconds.
 
 Combo can only be built while using the same weapon as the Combo Skill is bound to, and will be lost if you Swap Weapons.
 Minion Death and Killing Minions
@@ -844,7 +931,7 @@ For example, Lightning damage gained from Physical damage scales with Lightning 
 
 Damage Gain occurs in the same two step process as Damage Conversion. Damage over time cannot benefit from damage Gain.
 Tailwind
-Tailwind is a stacking Buff which grants 1% increased movement speed, 2% increased Skill Speed, 10% increased Evasion Rating and prevent 1% of Damage from Deflected Hits per stack. Maximum 10 stacks.
+Tailwind is a stacking Buff which grants 1% increased movement speed, 2% increased Skill Speed, 10% increased Evasion Rating and prevents 1% of Damage from Deflected Hits per stack. Maximum 10 stacks.
 
 Lose all Tailwind stacks when Hit.
 Jade
@@ -862,17 +949,19 @@ Vivid Blooms grant 5 Charges to all of your Charms
 Primal Blooms grant 5 Charges to all of your Mana Flasks
 Wild Blooms grant 5 Charges to all of your Life Flasks
 Red Flames of Chayula
-Red Flames of Chayula Leech 20% of your maximum Life to you to when collected.
+Red Flames of Chayula Leech 20% of your maximum Life to you when collected.
 Blue Flames of Chayula
 Blue Flames of Chayula Leech 20% of your maximum Mana to you when collected.
 Small Passives
 Small Passive Skills are Passives that are not Notables, Keystones, Ascendancy Passive Skills or Passive Skills where you can select an Attribute.
 Valour
-Valour is used to fuel Banner Skills. Killing an enemy with an Attack generates 1 Valour, and Banners passively gain 1 Valour per second while a Unique enemy is in your Presence. You can only gain Valour once every 0.5 seconds, and a Banner skill cannot gain Valour while its Banner is placed.
+Valour grants 1% more Armour and Evasion per 1 Valour. By default, you have 40 maximum Valour.
 
-Each Banner has 50 maximum Valour by default. If you have multiple Banner skills active, each gains Valour separately.
+While you have Valour, you may not gain Rage or Darkness. Any Valour gained while you have Rage instead removes an equal amount of Rage, and the same is true for Darkness.
+
+All Valour is lost if you have not gained or consumed Valour in the last 20 seconds.
 Intimidate
-Intimidate is a Debuff that inflicts 10% increased damage taken and 10% reduced damage dealt.
+Intimidate is a Debuff that inflicts 10% increased damage taken and 10% reduced damage dealt, and has a default duration of 4 seconds.
 Ballista Totems
 Ballistas are a type of Totem that use Projectile Attacks.
 Soul Core
@@ -887,6 +976,8 @@ Honour
 Honour is an additional resource you have to manage within the Trial of the Sekhemas. A percentage of the damage you take from enemies in the Trial will be taken from your Honour. If your Honour reaches zero then the Trial is failed.
 
 Your starting and maximum Honour are the sum of your maximum Life, Energy Shield and Runic Ward. Your maximum Mana is also added if you have Mind Over Matter.
+
+You take 35% less Honour damage from enemies within 2 metres of you, scaling to full damage from enemies at least 5 metres away from you.
 Lightning Ailments
 Shock and Electrocute are Lightning Ailments.
 Added Skill Use Time
@@ -904,12 +995,14 @@ The Total value of a stat is the value after all calculations have been performe
 Adding to Stat Totals
 Adding to the Total value of a stat occurs after all other calculations have been performed. This means that the added value does not benefit from percentage modifiers to the stat.
 Charms
-Charms are protective trinkets you can equip that automatically trigger a defensive effect when a specific condition is met. Similar to Flasks, Charms require charges to trigger. Charm charges can be regained by killing monsters, granting charges equal to half of the monster's Power. Checkpoints and Wells completely recharge Charms when activated.
+Charms are protective trinkets that are used automatically to grant a defensive effect when a specific condition is met. Similar to Flasks, Charms require charges to be used. Charm charges can be regained by killing monsters, granting charges equal to half of the monster's Power. Checkpoints and Wells completely recharge Charms when activated.
 
 The maximum number of Charm slots is capped at 3.
 Zealot's Oath
 Excess Life Recovery from Regeneration is applied to Energy Shield.
 Energy Shield does not Recharge.
+Redblade Ferocity
+Redblade Ferocity is a buff that causes your Shield Skills to always Critically Hit for 8 seconds.
 Unbound Fury
 Chilling, Shocking, or Igniting Enemies grants 1 Unbound Fury. Freezing or Electrocuting Enemies grants 6 Unbound Fury.
 Stat Conversion
@@ -917,13 +1010,29 @@ Converting stat A to stat B applies the base value of stat A to stat B instead. 
 
 For example, if you converted your Evasion to Armour, the converted portion would be scaled by percentage modifiers to Armour, but percentage modifiers to Evasion would have no effect.
 Life Loss
-Life Loss is not damage, and can't be mitigated or absorbed by Energy Shield. Life Loss can still kill you.
+While taking damage can cause you to lose life, effects which directly cause you to lose life are not damage, and can't be mitigated or absorbed by Energy Shield. Life Loss can still kill you.
+
+Effects which occur when you lose life will occur when you lose life for any reason, whether that is from taking damage or not.
 Gaining Stats from other Stats
 Gaining a percentage of stat A as stat B is calculated from the base value of stat A. The portion gained scales with percentage modifiers to stat B, but not with percentage modifiers to stat A.
 
 For example, if you gained 50% of Evasion as Armour, the portion gained would be scaled by percentage modifiers to Armour, but not by percentage modifiers to Evasion.
 Overflow
 Recovery which Overflows its maximum can be recovered up to 1.5 times that maximum.
+Overloaded Ammunition
+Ammunition Skills which are Overloaded can load additional bolts up to 1.5 times their maximum number of bolts.
+Magic Barrier
+Magic Barrier is a Buff that causes Hits you receive to be Deflected. You can have up to 5 Magic Barriers, but lose 1 whenever you take damage from a Deflected Hit.
+Daresso's Dance
+You can have up to 10 Daresso's Dance, each of which grants Deflection Rating equal to 10% of Evasion Rating and 2% increased Skill Speed.
+
+Daresso's Dance has infinite duration.
+Reaper's Touch
+You can have up to 100 Reaper's Touch.
+
+You lose 1 Reaper's Touch if able when Hitting a Normal or Magic target to give that Hit Culling Strike and infinite Culling Strike threshold.
+
+All Reaper's Touch is lost if you go 10 seconds without gaining any.
 Minion Commands
 Some Minions can be Commanded to perform certain actions. This requires you to use the corresponding Command skill, which will cause one of your Minions to carry out the Command.
 Difficulty
@@ -954,14 +1063,16 @@ Toughness
 The higher toughness a monster has, the less damage it takes. A monster with 100% increased toughness takes 50% less damage, a monster with 200% increased toughness takes 67% less damage, and so on.
 
 Negative toughness instead causes the monster to take more damage. A monster with 100% reduced toughness takes 100% more damage, a monster with 200% reduced toughness takes 200% more damage, and so on.
-
-Effectively, each 100% of toughness halves the damage a monster takes, and each -100% toughness doubles the damage a monster takes.
 Spreading Ailments
 Spreading an ailment inflicts a new, matching ailment on another target, from the same source. The new ailment can potentially spread further, but never back to the same target twice.
 
-Ailments can never spread to, or from, the entity that originally inflicted them.
+Ailments can never spread to, or from, the entity that originally inflicted them, unless they are Spread by a Ground Surface.
+
+Necrotic Poison can never spread.
 Dance with Death
-25% more Skill Speed while Off Hand is empty and you have a One-Handed Martial Weapon equipped in your Main Hand.
+DNT Hits with Parry Heavily Stun Enemies unless you have Danced with Death
+Gain Danced with Death when you Heavily Stun with Parry for 2 second per Monster Power
+Hits you take while using Parry Heavily Stun you unless you started using Parry in the past 0.5 seconds.
 Damage Contributing to Ailments
 By default, specific Ailments are calculated based on only specific damage types, such as only the Fire damage of a Hit mattering when inflicting Ignite.
 
@@ -1004,7 +1115,7 @@ Petrify is a Debuff which causes targets to become covered in stone and unable t
 Explosive Rhythm
 Each Explosive Rhythm Buff grants 10% increased Cooldown Recovery Rate to your Grenade Skills.
 Explosive Fervour
-Explosive Fervour is a Buff that grants 15% increased Attack Speed per different Grenade Skill you've used Recently, causes Grenade Skills to ignore their cooldown and fire an additional projectile, and makes Grenades explode on any impact.
+Explosive Fervour is a Buff that grants 15% increased Attack Speed per different Grenade Skill you've used Recently, causes Grenade Skills to not expend their Cooldown when used and fire an additional projectile, and makes Grenades explode on any impact.
 
 You cannot gain Explosive Rhythm while you have Explosive Fervour.
 Augment
@@ -1053,12 +1164,10 @@ Skill Speed
 Affects the speed at which all Skills are used. Increases and reductions to Skill Speed stack additively with increases and reductions to Attack Speed, Cast Speed, Warcry Speed, and similar stats.
 Wildwood Wisp
 Wildwood Wisps grant 30% increased Tribute Gained to Players within 3 metres of it.
-Close Range
-Close Range is anywhere within 2 metres of your character. Normally, Melee Attacks you make are in Close Range.
 Unleash
 Unleash is an effect that allows Spells to accumulate Seals that allows the Spell to reoccur when being cast. There is a limit of 2 Seals per Spell.
 Link Skills
-Link Skills are Skills that allow you to link to your Allies to provide them with Buffs while you are within a certain distance of them.
+DNT Link Skills are Skills that allow you to link to your Allies to provide them with Buffs while you are within a certain distance of them.
 Guard
 Guard is a Buff that provides a buffer against damage from Hits, taking the damage before your Life or Energy Shield until the buff expires or is depleted.
 
@@ -1083,9 +1192,11 @@ Using Logbooks on the Atlas can reveal Grand Expeditions which are larger versio
 Verisium Remnant
 Verisium Remnants are fragments of the stars themselves, called down by Kalguurans to harness their power.
 
-Verisium Remnants allow you to craft a variety of rewards. Each Remnant has a number of slots available for runes to be inscribed, and when you first find it, it will have one rune already inscribed.
+Each Remnant will be discovered with a number of Inscribable slots, with one already Inscribed. Based on this existing Inscription you'll be able to select a Runeshape. Each Runeshape has a specific reward and summons waves of Verisium Infused monsters to defend the Remnant.
 
-Based on the inscribed rune, you'll be able to select a reward and, based on the runes required for the recipe, you will have to fight waves of Verisium infused monsters to complete the encounter and receive your reward.
+Each Inscription in the Runeshape after the first adds an additional wave of Monsters. The first wave of monsters has Runic Modifiers based on the first 2 Inscriptions, and further waves having an additional Runic Modifier based on the remaining Inscriptions from left to right.
+Verisium Inscriptions
+Verisium Inscriptions are markings used by the Kalguurans from their studies of the stars.
 
 These Inscriptions can be used to create Runeshapes within Verisium Remnants.
 
@@ -1100,11 +1211,11 @@ Breach
 Breaches allow invaders from another world to access ours.
 
 Unstable Breaches are a small tear in the fabric that will open for a short time. Kill Breach monsters to keep them open longer.
-Once enough monsters have been killed, the Breach will stabalise, calling stronger monsters through the portal at the centre.
-Kill these monsters in the centre will complete the Unstable Breach, closing the tear.
+Once enough monsters have been killed, the Breach will stabilise, calling stronger monsters through the portal at the centre.
+Killing these monsters in the centre will complete the Unstable Breach, closing the tear.
 
 A Breach Hive is a tear that has already grown out of control. You will need the help of Ailith to close these.
-With a blessing from Chayula, burn your way to the centre of the Hive and help Ailith start the process of destorying the centre.
+With a blessing from Chayula, burn your way to the centre of the Hive and help Ailith start the process of destroying the centre.
 As Ailith destroys the Hive, Breach monsters will pour in to try and kill her. Defend Ailith until she has completely destroyed the centre of the hive to remove it from existence.
 If Ailith dies during this, the Hive will remain.
 Ritual
@@ -1224,6 +1335,8 @@ Cooldown Recovery Rate modifies the speed at which your Skill cooldowns are rest
 Cooldown Recovery Rate does not affect anything other than Skill cooldowns.
 Jewels
 Jewels are items that can be socketed into Jewel Sockets on the Passive Skill Tree to grant bonuses. Basic Jewels simply grant you the listed stats, while some other kinds of Jewel can have more complicated effects, such as modifying other Passive Skills within a certain radius.
+Affinity Modifier
+Affinities are modifiers which have a list of bonuses that they can grant based on the number of Equipped Items which have a matching modifier with the appropriate tag. Items are not counted more than once if they have multiple modifiers with a matching tag for any individual Affinity modifier.
 Iron Grip
 Gain no inherent bonus from Strength
 1% increased Projectile Attack damage per 2 Strength
@@ -1236,6 +1349,8 @@ Eat the Souls of enemies that die in your Presence.
 Each Soul grants 1% increased Skill Speed. You can have up to 50 eaten Souls, and lose a Soul every 0.5 seconds if you have not eaten one in the past 4 seconds.
 Eaten Souls
 Each Soul eaten grants 1% increased Skill Speed. You can have up to 50 eaten Souls, and lose a Soul every 0.5 seconds if you have not eaten one in the past 4 seconds.
+Tempering in Soulflames
+This weapon can be tempered in Soulflames of the fallen, replacing the modifiers granted by other Soulflames.
 Leech
 Leech recovers an amount of Life, Mana, Energy Shield, or Rage over one second, usually as a result of Hitting an enemy and based on the damage of the Hit.
 
@@ -1270,11 +1385,11 @@ Perfect Timing
 Certain Channelling skills have extra effects and benefits if released within a certain timing window while using the skill.
 Certain support gems and items can modify the duration of that timing window.
 Limit
-Certain skills can only have a limited number of effects active at once.
-If a new effect is created while at the maximum number of effects, the oldest effect will dissapear.
-Certain support gems and items can modify skill effect limits.
+Some Skills can only have a limited number of effects active at once. If a new effect is created while at or above the Limit, the oldest effect will disappear.
+
+When multiple Skills share the same type of Limit, the value of the Skill you're using applies. For example, if you already have 5 active Traps from a Skill with a Trap Limit of 5, throwing another Trap using a Skill with a Trap Limit of 7 will not remove any active Traps, but using a Skill with a Trap Limit of 3 will remove your oldest Trap.
 Monster Soul Eater
-Monsters with Soul Eater gain 1% increased Skill Speed and 1% less damage taken when a monster dies in their Presence, stacking up to 50 times. An eaten Soul is lost every 0.5 seconds if none have been eaten within the past 4 seconds.
+Monsters with Soul Eater gain 1% increased Skill Speed and 2% less damage taken when a monster dies in their Presence, stacking up to 50 times. An eaten Soul is lost every 0.5 seconds if none have been eaten within the past 4 seconds.
 Remnants
 Remnants are lingering objects in the world which are generally created by player Skills. Walking over a Remnant collects it to grant a bonus based on the type of Remnant. Remnants will generally disappear if not collected for some time.
 Ascendancy Points
@@ -1292,8 +1407,6 @@ Stage-Gaining Skills
 Skills can gain Stages passively or while attacking/casting them, depending on the Skill in question.
 
 Stages gained for a given Skill apply to that instance of the Skill and will not carry over from one area to another.
-Primed for Pin
-Normal enemies are Primed for Pin when they have at least 40% Pin buildup. Magic enemies are instead Primed at 50% buildup, Rare at 60%, and Unique at 70%.
 Elemental Surges
 Elemental Surges are consumed when you use a non-Melee Projectile Attack to suffuse the Projectiles fired by that Attack, causing them to trigger a Surging Blast when they reach the end of their flight.
 
@@ -1306,13 +1419,13 @@ Banner Skills
 Banner Skills generate Glory when you attack a Monster while it is activated. Glory generated corresponds to the Power of the Monster hit. Once at full Glory, the Banner can be placed to create powerful Buffing Areas.
 Normally you have a limit of a single Banner placed at one time.
 Conditional Usage
-Skills which are Conditional require some sort of condition to be met before they can be used. Combo is an example of this, but almost anything can be a condition, such as having to have killed a certain number of enemies Recently or having to have moved a certain distance.
+Conditional Skills cannot be used at any time, and instead can only be used when their usage condition is met. Examples of common usage conditions include a Glory or Combo requirement.
 Whirlwinds
-Whirlwinds Blind and Slow the movement speed of enemies within them.  If their creator crosses the edge of the Whirlwind it collapses, damaging and Knocking Back enemies caught inside. The collapse deals Melee damage.
+Whirlwinds Blind and Slow the movement speed of enemies within them. If their creator crosses the edge of the Whirlwind it collapses, damaging and Knocking Back enemies caught inside. The collapse deals Melee damage.
 
 Trying to create a Whirlwind that would overlap with an existing Whirlwind instead moves the existing Whirlwind and grants it a stage, making it larger and more damaging.
 
-A Whirlwind that overlaps an allied Elemental Ground Surface takes on that element, gaining 50% of damage as the corresponding type and applying the Ground Surface's debuff to enemies inside the Whirlwind for 8 seconds.
+A Whirlwind that overlaps an Elemental Ground Surface takes on that element, gaining damage as the corresponding type and applying the Ground Surface's debuff to enemies inside the Whirlwind for 8 seconds. A Whirlwind can take on all Element Types at once.
 Volatility
 Volatility explodes after 4 seconds, dealing 100 Physical Damage to you per Volatility. For 10 seconds after explosion, you will gain Volatile Power, Gaining 1% of Damage as Chaos for each Volatility which exploded. The explosion timer will reset on gaining another stack of Volatility.
 
@@ -1321,8 +1434,12 @@ Bloodstained
 While Bleeding enemies build up Bloodstained, gaining the Bloodstained Debuff after Bleeding for a total of 6 seconds. Bloodstained builds up 100% faster if the Bleeding enemy is moving or the Bleeding is Aggravated.
 
 Certain skills allow you to view the Bloodstained Debuff on enemies and can consume the Debuff for powerful effects.
+Weaknesses
+Weaknesses can be Revealed or Inflicted, and are highlighted on enemy Life bars. While the enemy's current Life is within a highlighted segment of any Weakness, they are considered to have an Open Weakness. Enemies with an Open Weakness you can see take 20% more damage from you. Overlapping Weaknesses do not confer additional benefits.
+Inflicting Weakness
+Certain mechanics can Inflict Weaknesses. Each monster can have up to 6 Inflicted Weaknesses at a time. While enemies are Bleeding, all their Inflicted Weaknesses grow at a rate of 2% of the enemy's maximum Life per second.
 Revealing Weaknesses
-Revealed Weaknesses are highlighted on enemy Life bars, and occupy a total of 45% of their maximum Life (but in random segments). While the enemy's current Life is within a highlighted segment, they are considered to have an Open Weakness.
+Certain mechanics can Reveal pre-existing Weaknesses, which occupy a total of 45% of the enemy's maximum Life (but in random segments).
 Affinity
 Affinity is a buff granted by the Trinity skill. There are three types of Affinity: Fire, Cold and Lightning. You can have a maximum of 100 of each type of Affinity.
 
@@ -1338,7 +1455,7 @@ Some effects may cause you to deal Thorns damage in other ways, but those are no
 Companions
 Companions are a type of Reviving Minion that are more complex and powerful than typical Minions. By default you can only have one Companion of any type summoned at a time.
 Monster Category
-Every Monster has exactly one Monster Category. These are Humanoid, Beast, Undead, Construct, Demon and Eldritch.
+Every Monster has exactly one Monster Category. These are Humanoid, Beast, Undead, Construct, Demon, and Eldritch.
 
 Certain Skills interact with specific Monster Categories.
 Hobble
@@ -1346,23 +1463,41 @@ Hobbling a target lowers their Evasion by a specified amount. If this brings tha
 
 Hobble from Players lowers Evasion by 3 times as much against Normal Monsters and 2 times as much against Magic Monsters.
 Hazards
-Hazards are objects created in the world (usually by some player skill) and which are destroyed when traversed by an enemy, dealing damage and/or applying some effect to the enemy which triggered the Hazard.
+Hazards are objects created in the world (usually by player Skills) which damage or otherwise hinder enemies that get too close, destroying the Hazard in the process.
 Unholy Might
 Unholy Might is a Buff that grants 30% of all damage as extra Chaos Damage.
+Fortified
+Fortified is a Buff that grants +50% to maximum Block Chance, +50% to Block Chance, doubles your Stun Threshold, and makes all Hits you Block inflict Heavy Stun Buildup on you.
+
+Fortified is lost when you become Heavy Stuned, or 4 seconds after the first Hit you take after gaining it.
+
+You cannot gain Fortified if you have lost it Recently
 Impale
 Impale is a Debuff inflicted by Hits, which stores 30% of the Pre-mitigation Physical Hit damage of the Impaling hit as its Magnitude.
 
-Subsequent Attack Hits against Impaled targets will Extract the Impale debuff. When this occurs, the Magnitude of the Impale is added to the Pre-mitigation Physical damage of that attack hit.
+Attack Hits against Impaled targets will Extract the Impale Debuff. When this occurs, the Impale's stored damage is added to the Pre-mitigation damage of the Hit as unscalable Physical damage. Extracting Impale from a Poisoned target also causes the Poison coursing through them to erupt, dealing unscalable Physical damage equal to 20% of the stored damage to the target and all other targets within 1.5 metres and inflicting Festering Wounds on all targets Hit.
 
-A maximum of 60 Impale Debuffs can be present on a target at once. If multiple Impales are present on a target, each Attack's Hit only Extracts and benefits from the strongest one of them.
+By default, a maximum of 20 Impale Debuffs can be inflicted on a target at once. Each Extracting Hit Extracts a single Impale, prioritising stronger ones.
+
+Hits that can inflict Impale cannot Extract Impale.
+Spectral Impale
+Spectral Impales behave identically to Impale, except that when Extracted they add unscalable Chaos damage instead of Physical damage, and cause an explosion that deals unscalable Chaos damage equal to 60% of the stored damage to the target and all other targets within 1.5 metres.
+Electrified Impale
+Electrified Impales behave identically to Impale, except that when Extracted they add unscalable Lightning damage instead of Physical damage, and cause an explosion that deals unscalable Lightning damage equal to 40% of the stored damage to the target and all other targets within 1.5 metres. This explosion can Electrocute.
+Black Venom Impale
+Your weapons have been coated in Black Venom providing the following benefits:
+ - Impales inflicted are Spectral.
+ - Area Damage dealt when extracting Impales inflicts Necrotic Poison.
 Blood Loss
 All Physical damage over time taken by a target (including Bleeding) is accumulated as Blood Loss.
+
+A target can never have more Blood Loss than the amount of Life it's missing.
 Perfection Buff
-Perfection lasts for 10 seconds and can stack up to 4 times, granting 5% more Damage per stack. This Damage bonus is not limited to Skills Supported by Perfection Support.
+Perfection lasts for 10 seconds and can stack up to 3 times, granting 8% more Damage per stack. This Damage bonus is not limited to Skills Supported by Perfection Support.
 
 Failing to successfully execute any Perfect Timing will remove all Perfection stacks on you.
 Killing Blow
-A Killing Blow is any Hit Damage which successfully reduces a target to zero Life, killing them. Damage over time cannot cause Killing Blows.
+A Killing Blow is any Hit which successfully reduces a target to zero Life, killing them. Damage over time cannot cause Killing Blows.
 Bifurcated Critical Hits
 Hits with this weapon roll against their Critical Hit chance twice when determining if they are a Critical Hit.
 
@@ -1390,10 +1525,10 @@ Azmeri Spirits appear as wisps that flee as you approach them. Normal or Magic M
 
 Spirit-Influenced or Possessed monsters are stronger and more rewarding. Possession's bonuses are more effective for each monster the Spirit has Influenced.
 Possessed
-A Possessed monster is a Rare or Unique monster that has had an Azmeri Spirit enter and empower them. The possessed monster is empowered by the spirit and gains bonuses depending on the type of Spirit that possessed them. Occasionally the possessed monster will summon spiritual animals depending on the type of Animal Spirit they represent.
+A Possessed monster is a Rare or Unique monster that has had an Azmeri Spirit enter and empower them. The possessed monster is empowered by the Spirit and gains bonuses depending on the type of Spirit that possessed them. Occasionally the possessed monster will summon spiritual animals depending on the type of Animal Spirit they represent.
 Possessed monsters are more rewarding depending on how many Spirit-Influenced monsters were defeated leading up to possession.
 Spirit-Influenced
-A Spirit-Influenced monster is a Normal or Magic monster that has been passed through by an Azmeri Spirit. These monsters are empowered by the spirit and gain bonuses depending on the type of Spirit that passed through them.
+A Spirit-Influenced monster is a Normal or Magic monster that has been passed through by an Azmeri Spirit. These monsters are empowered by the Spirit and gain bonuses depending on the type of Spirit that passed through them.
 Defeating Spirit-Influenced monsters makes the resulting Possessed monster more rewarding.
 Extra Content
 Random Extra Content is Shrines, Strongboxes, Essences, Rogue Exiles, Azmeri Spirits and Summoning Circles.
@@ -1422,7 +1557,7 @@ Bleeding you inflict is Aggravated
 Base Bleeding Duration is 1 second
 50% more Magnitude of Bleeding you inflict
 Equipped
-Weapon, Armour, Belt, and Jewellery Items are Equipped to the character in the Inventory Panel. Flasks, Skill Gems, and Jewels are never considered to be Equipped.
+Weapon, Armour, Belt, and Jewellery Items are Equipped to the character in the Inventory Panel. Flasks, Charms, Skill Gems, and Jewels are never considered to be Equipped.
 Jewellery
 Amulets and Rings are considered Jewellery
 Equipment
@@ -1442,7 +1577,7 @@ Absorption effects include Guard, Encased in Jade and Sorcery Ward.
 Parry
 Parry is a Skill granted by Bucklers, Targes and dual wielded Swords that allows you to Block and retaliate against an enemy Hit, leaving them off balance and inflicting the Parried Debuff.
 Parried
-Enemies you Parry with a Buckler take more Attack Damage and cannot Evade Attacks for a duration.
+Parried is a Debuff which makes targets take 50% more Attack Damage and cannot Evade Attacks. Parried lasts 2 seconds by default.
 Everlasting Sacrifice
 When you reach full Energy Shield, Sacrifice all Energy Shield to gain +5% to all Maximum Resistances for 4 seconds
 Aggravating any Bleeding
@@ -1450,15 +1585,15 @@ This effect will occur when a hit with the weapon directly causes at least one B
 
 It will not occur if an on-hit effect tries to Aggravate Bleeding but there are no Bleeding Debuffs on the target to Aggravate, or all of them are already Aggravated, since no Bleeding Debuffs will be Aggravated by that hit.
 Detonation Time
-Skills with a Detonation Time Detonate once this time has elapsed. This time is not affected by duration modifiers.
+Skills with a Detonation Time detonate once this time has elapsed. This time is not affected by duration modifiers.
 Waystone Tier Progression
 Only the Final Powerful Map Boss in a Map Area has a chance to drop a Waystone of a higher tier than the tier of that Map Area.
 
-The chance diminishes the higher the tier of the Waystone used to the create the Map Area, but can be increased again by adding modifiers to Waystones, additional modifiers on Waystones can give increased chance for Waystones to drop in the Map Areas they create.
+The chance diminishes the higher the tier of the Waystone used to create the Map Area, but can be increased again by adding modifiers to Waystones; additional modifiers on Waystones can give increased chance for Waystones to drop in the Map Areas they create.
 Map Objective Waystone Drops
 The final Rare Monster slain in a Map Area has a chance to drop a Waystone equal to the tier of the Waystone used to create that Map Area.
 
-The chance diminishes the tier of the Waystone used to the create the Map Area, but can be increased again by adding modifiers to Waystones, additional modifiers on Waystones can give increased chance for Waystones to drop in the Map Areas they create.
+The chance diminishes the higher the tier of the Waystone used to create the Map Area, but can be increased again by adding modifiers to Waystones, additional modifiers on Waystones can give increased chance for Waystones to drop in the Map Areas they create.
 Corrupted Nexus
 A Corrupted Nexus is the source of immense corruption, guarded by a powerful Corrupted Boss.
 Corrupted Boss
@@ -1490,38 +1625,52 @@ Maps within Fog Banks gain Deliriousness as Map Bosses, Rare Monsters or Unique 
 Chances in excess of 100%
 By default, chance-based stats cap at 100% chance for the result to occur. However, some chances can exceed 100%. Unless otherwise specified, a chance higher than 100% is equivalent to 100% chance - the chance always succeeds. But some effects may scale based on how high the chance is or how much it exceeds 100% by.
 Spirit Of The Owl
-Players possessed by the Spirit Of The Owl have 60% increased Energy Shield, 80% increased Damage and Gain 20% of Damage as Extra Cold Damage.
+Players possessed by the Spirit Of The Owl have 25% increased Energy Shield Recharge Rate, 30% increased Damage and Gain 20% of Damage as Extra Cold Damage.
 Players will also periodically summon a spiritual Owl that conjures a Cold tornado.
 Spirit Of The Serpent
-Players possessed by the Spirit Of The Serpent have All Damage from Hits Contributes to Poison Magnitude, Always Poison on Hit and 80% increased Damage.
-Players will also be accompanied by Spiritual Snakes that periodically strike enemies.
+Players possessed by the Spirit Of The Serpent have 20% of Damage as Extra Chaos Damage, 50% increased Magnitude of Poison you inflict and 30% increased Damage.
+Players will also be accompanied by Spiritual Snakes that periodically strike enemies with Poisoning Chaos Damage.
 Spirit Of The Primate
-Players possessed by the Spirit Of The Primate have All Damage from Hits Contributes to Chill Magnitude, 60% Increased Freeze Buildup and 80% increased Damage.
+Players possessed by the Spirit Of The Primate have +23% to Chaos Resistance, +3% to Maximum Chaos Resistance and 30% increased Minion Damage.
 Players will also periodically summon a group of spiritual Primates.
 Spirit Of The Bear
-Players possessed by the Spirit Of The Bear have 20% Increased Maximum Life, 60% increased Stun Threshold, 60% increased Stun Buildup and 20% reduced damage taken.
-Players will also periodically summon a spiritual Bear that uses slam attacks.
+Players possessed by the Spirit Of The Bear have 30% Increased Life Regeneration Rate, 60% increased Stun Threshold, 60% increased Stun Buildup and 8% reduced damage taken.
+Players will also periodically summon a spiritual Bear that uses slam attacks dealing extra Stun Damage.
 Spirit Of The Boar
-Players possessed by the Spirit Of The Boar Gain 20% of Damage as Extra Fire Damage, always inflict Bleeding on Hit and have 20% reduced damage taken.
-Players will also periodically summon spiritual Boars that explode, dealing Fire Damage.
+Players possessed by the Spirit Of The Boar Gain 20% of Damage as Extra Physical Damage, 50% increased Magnitude of Bleeding you inflict and have 8% reduced damage taken.
+Players will also periodically summon spiritual Boars that explode, dealing Physical Damage and Aggravates Bleeding.
 Spirit Of The Ox
-Players possessed by the Spirit Of The Ox have 50% reduced Slowing Potency of Debuffs on them, 60% increased Elemental Ailment Threshold and Armour and 20% reduced damage taken.
+Players possessed by the Spirit Of The Ox have 50% reduced Slowing Potency of Debuffs on them, 60% increased Elemental Ailment Threshold and Armour and 8% reduced damage taken.
 Players will also periodically summon a spiritual stampede of Oxen that tramples over enemies.
 Spirit Of The Wolf
 Players possessed by the Spirit Of The Wolf have 10% increased Skill Speed, 5% increased Movement Speed and Break Armour equal to 10% of Hit Damage dealt.
 Players will also periodically summon a spiritual Wolf which uses a Maiming dash attack.
 Spirit Of The Stag
-Players possessed by the Spirit Of The Stag have +30% to all Elemental Resistances, 30% increased Skill Speed, 15% increased Movement Speed and Gain 20% of Damage as Extra Lightning Damage.
+Players possessed by the Spirit Of The Stag have +3% to all Maximum Elemental Resistances, 10% increased Skill Speed, 5% increased Movement Speed and Gain 20% of Damage as Extra Lightning Damage.
 Players will also periodically summon a spiritual Stag that calls down Lightning bolts.
 Spirit Of The Cat
-Players possessed by the Spirit Of The Cat have 60% increased Evasion Rating, 100% increased Critical Hit chance, 30% increased Skill Speed and 15% increased Movement Speed.
+Players possessed by the Spirit Of The Cat have 60% increased Evasion Rating, 30% increased Critical Hit chance, 10% increased Skill Speed and 5% increased Movement Speed.
 Players will also periodically summon a ravaging flurry of spiritual Cats.
+Spirit Of The Fox
+DNT Players possessed by the Spirit Of The Fox automatically crit once every 10 seconds, have a 20% chance to avoid projectiles.
+Players will also periodically summon an evasion Fox that Dashes towards enemies, Dazing them.
 Possessed
 Players possessed by Spirits of the Azmeri gain powerful buffs depending on what Spirit Animal has possessed them. Spiritual beasts will occasionally be summoned to aid the player. Players can only be possessed by one Spirit at a time.
+
+Each Spirit Animal has a different special Buff:
+Spirit Of The Owl
+Spirit Of The Serpent
+Spirit Of The Primate
+Spirit Of The Bear
+Spirit Of The Boar
+Spirit Of The Ox
+Spirit Of The Wolf
+Spirit Of The Stag
+Spirit Of The Cat
 Vulnerability
 Vulnerability is a Curse that lowers the Armour of those affected. If not otherwise specified, Vulnerability removes 191 Armour.
 Despair
-Despair is a Curse that lowers the Chaos Resistance of those affected. If not otherwise specified, Despair lowers Chaos Resistance by 25%.
+Despair is a Curse that lowers the Chaos Resistance of those affected. If not otherwise specified, Despair lowers Chaos Resistance by 30%.
 Temporal Chains
 Temporal Chains is a Curse that slows those affected and makes other effects on them expire more slowly. If not otherwise specified, Temporal Chains slows by 26%.
 Resisted by Other Value
@@ -1529,7 +1678,7 @@ Damage from your Hits will effectively ignore the value of the target's relevant
 
 This will still occur even if you Ignore the target's Resistance, as this mitigation is not based on their Resistance stats. Similarly, Penetration will not apply to this Resistance value.
 Glory
-Glory is a resource that must be spent to use certain powerful Skills. These Skills each have a method of generating Glory, and actions taken against enemies will generate Glory equal to the monster's Power. Different Skills gain and lose Glory separately, and each Skill can only generate Glory once every 0.5 seconds per monster.
+Glory is a resource that must be spent to use certain powerful Skills. These Skills each have a method of generating Glory, and actions taken against enemies will generate Glory equal to the monster's Power. Different Skills gain and lose their own Glory separately, and each Skill can only generate Glory once every 0.5 seconds per monster.
 
 Different Skills have different Glory requirements. Skills lose 2 Glory per second if they haven't gained Glory in the past 15 seconds. You cannot gain Glory for a Skill while any instance of that Skill is active unless that Skill is a Banner, but different Skills can generate Glory from the same Glorious action.
 Mounting Greed
@@ -1543,7 +1692,9 @@ An Obelisk of Cleansing is an object that activates once a player gets close eno
 Immured Fury
 The Immured Fury is a powerful monster that has appeared due to the Cleansing process. This monster has dangerous abilities but greatly increased rewards.
 Fractured Modifiers
-A Fractured Modifier is locked onto the item permanently. It cannot be removed or altered.
+A Fractured Modifier is locked onto the item permanently. It cannot be removed or altered. Desecrated Modifiers cannot be Fractured.
+
+High-level Fractured Modifiers do not raise the character level required to equip the item as much as non-Fractured versions of the same Modifier.
 Weapon Sets
 Your character has two Weapon Sets that can be used independently by equipping items into both sets.
 
@@ -1678,13 +1829,13 @@ Modifiers to Pack Size also provide a chance that there is an Additional Rare Mo
 
 Monsters summoned or created by other Monsters do not count as Pack Monsters or Minions.
 Crescendo Arrows
-Crescendo Arrows Chain 6 additional times and deal 60% increased Damage for each time they have Chained.
+Crescendo Arrows Chain 6 additional times.
 Splinter Arrows
 Splintering Arrows Split towards 6 targets.
 Reversing Arrows
 Reversing Arrows Pierce all targets and Return to you.
 Diamond Arrows
-All Hits with Diamond Arrows are Critical Hits with 60% increased Critical Damage Bonus.
+Critical Hit Chance with Diamond Arrows is Lucky. Diamond Arrows have 60% increased Critical Damage Bonus.
 Covetous Arrows
 Enemies killed with Covetous Arrows drop items with 600% increased Rarity.
 Blunt Arrows
@@ -1718,6 +1869,10 @@ Sanctifying an item will multiply the values of an items modifiers by a random v
 Most methods of item crafting and modification cannot be used on Sanctified items.
 Efficiency
 Efficiency modifiers act as divisors to the stat they modify. For example, 50% increased Reservation Efficiency causes your Reservations to be 67% of their base value, 100% increased Reservation Efficiency causes your Reservations to be 50% of their base value, and so on. Reduced Reservation Efficiency will cause the modified stat to grow larger instead of smaller.
+Chaos Incarnate
+100% of Attack Damage Converted to Chaos
+Chaos Damage from Attacks Contributes to Flammability and Ignite Magnitudes
+Ignite Inflicted with Attacks deals Chaos Damage instead of Fire Damage
 Blackflame Covenant
 Fire Spells Convert 100% of Fire Damage to Chaos Damage
 Chaos Damage from Fire Spells Contributes to Flammability and Ignite Magnitudes
@@ -1735,13 +1890,13 @@ Added random Modifiers are at least this level or higher, except if a specific M
 Maximum Item Level
 You cannot use this currency on items above this level.
 Heat
-Heat is gained from using specific Crossbow Skills, and can be either beneficial or detrimental depending on the Skill.
+Some Crossbow Skills can spend Heat to gain benefits.
 Elemental Infusions
 Some Skills create Elemental Infusion Remnants when specific conditions are met. Picking up the Remnant grants you the Infusion for 20 seconds or until it is Consumed by another Skill. You can have up to 3 of each Infusion by default.
 
 Skills that can Consume Infusions specifically mention the type(s) of Infusion they can Consume and the benefits for doing so. If a Skill repeats or reoccurs, each of them must Consume an Infusion separately to gain the effect.
 Desecrated Modifiers
-Desecrating an item adds an Unrevealed Desecrated modifier. If modifiers are full then a random modifier is also removed. These modifiers can be revealed at the Well of Souls.
+Desecrating an item adds an Unrevealed Desecrated modifier. If modifiers are full then a random modifier is also removed. These modifiers can be revealed at the Well of Souls. Desecrated Modifiers cannot be Fractured.
 
 Items with Desecrated Modifiers cannot be Desecrated again.
 Unstable Desecration
@@ -1843,15 +1998,13 @@ Nature's Archon is a type of Archon Buff. It grants:
 • Plant Skills have +2 to Limit
 Archon of Undeath
 Archon of Undeath is a type of Archon Buff. It grants:
-• 25% more Minion Damage
-• 200% more Cooldown Recovery Rate for Command Skills
+• 25% more Undead Minion Damage
+• 100% increased Cooldown Recovery Rate for Undead Minion Command Skills
 • Temporary Minion Skills have 100% more Limit of Minions summoned
 
 When you gain Archon of Undeath all of your Persistent Undead Minions are revived.
 Temporary Minion
 A Temporary Minion is a Minion that does not revive after it dies.
-Minion Reforming
-Minion Reforming is similar to Minion Reviving, but only occurs at the end of the "Minion Reforming" Buff Timer that is granted while Persistent Minions are dead, as opposed to other effects that may revive Minions.
 Gigantic
 Gigantic Minions have 20% more Maximum Life, 20% more Damage and 20% increased size.
 Mark of the Abyssal Lord
@@ -1861,11 +2014,13 @@ Riven Armour is a Debuff inflicted by Hits, which stores 5% of the Pre-mitigatio
 
 The inflicter's subsequent Attack Hits against the target will gain additional unscaleable added Physical Damage equal to that magnitude.
 
+Riven Armour has the same duration as Fully Broken Armour, and the duration is refreshed when applied.
+
 Enemies with Riven Armour cannot get their Armour Broken further.
 Molten Fissures
 Molten Fissures are long-lasting fissures created by some Slams that can themselves be Slammed to create Aftershocks.
 
-Hitting a Molten Fissure with a Slam other than another Molten Fissure causes an Aftershock to propagate along its length, dealing the Fissure's damage again to enemies standing on it. This Aftershock will also spread to other intersecting Molten Fissures. Each Molten Fissure can Aftershock no more than once every 0.2 seconds.
+Hitting a Molten Fissure with a Slam other than another Molten Fissure causes an Aftershock to propagate along its length, dealing the Fissure's damage again to enemies standing on it. This Aftershock will also spread to other intersecting Molten Fissures. Each Molten Fissure can Aftershock no more than once every 0.5 seconds.
 Sands of Time
 Sands of Time grants 60% increased Skill Speed, scaling down to 1% over 10 seconds, at which point it will then scale back up to 60%. It also grants 1% increased Area of Effect, scaling up to 60% over 10 seconds, at which point it will then scale back down to 1%.
 Unravelling
@@ -1886,34 +2041,32 @@ Ancestral Warrior Totem grants 40% increased Glory Generation.
 Dark Effigy grants 40% increased Damage over Time.
 
 Spell Totem grants 50% increased Critical Hit Chance.
-Ice Fragments
-Ice Fragments are created by a variety of Skills and Detonate in an Area to deal Cold damage. If a Skill creates multiple Ice Fragments at the same time, only one of them can damage a single enemy.
-
-Some skills can interact with Ice Fragments. Unless otherwise specified, each Ice Fragment can only interact with a single Skill use during its lifetime.
 Fragment of Divinity
 Fragments of Divinity are Consumed by certain Skills to grant additional effects. Divine Fragments last 10 seconds.
 Divinity
 Divinity can be spent for skills, similar to Mana.
 
-Divinity inherently Regenerates at a rate of 25% per second.
+Divinity inherently Regenerates at a rate of 8% per second.
 Broken Stance
-Broken Stance is a Debuff inflicted by Hits, which stores 10% of the Pre-mitigation Physical Hit damage of the Hit that inflicts it as its Magnitude.
+Broken Stance is a Debuff inflicted by Hits, which stores 20% of the Pre-mitigation Physical Hit damage of the Hit that inflicts it as its Magnitude.
 
 The inflicter's subsequent Hits against the target will gain additional unscaleable added Physical Damage equal to that magnitude.
+
+Broken Stance has the same duration as the Daze Debuff applied to the enemy, and the duration is refreshed when applied.
 
 Enemies with Broken Stance cannot be Dazed again.
 Umbral Souls
 Umbral Souls grant varying Buffs depending on the kind of Skeletal Minion being replaced, as follows -
 
 Umbral Souls from:
-• Skeletal Warriors grant 15% increased Attack Damage.
-• Skeletal Snipers grant 15% increased Projectile Speed.
-• Skeletal Clerics grant 30% increased Energy Shield Recharge Rate.
-• Skeletal Arsonists grant 15% increased Area of Effect.
-• Skeletal Storm Mages grant 25% increased Spell Damage.
-• Skeletal Frost Mages grant 35% increased maximum Energy Shield.
-• Skeletal Brutes grant 60% increased Stun buildup.
-• Skeletal Reavers grant 6% increased Skill Speed.
+• Skeletal Warriors grant 10% increased Block chance.
+• Skeletal Snipers grant +25% Surpassing chance to Pierce a target.
+• Skeletal Clerics grant 15% increased maximum Energy Shield.
+• Skeletal Arsonists grant 20% increased Ignite Magnitude.
+• Skeletal Storm Mages grant 20% increased Mana Regeneration Rate.
+• Skeletal Frost Mages grant 10% of Damage Gained as Extra Cold Damage.
+• Skeletal Brutes grant 25% increased Immobilisation buildup.
+• Skeletal Reavers grant 20% increased Impale Magnitude.
 Deadly Map Boss
 Deadly Map Bosses are specific Powerful Map Bosses that appear in specific Maps and are more difficult and drop better rewards.
 
@@ -1925,7 +2078,9 @@ Pinnacle Bosses are endgame bosses accessed via specific keys or interactions wi
 Invocation
 Invocation Skills are Persistent Skills that gain Energy through some condition and can be used once sufficient Energy has been gathered to Invoke socketed Skills, expending the Energy to Trigger them. Invocations can Trigger socketed Skills multiple times if enough Energy is expended, unless otherwise specified.
 Sundered Armour
-Sundered Armour is a Debuff that can be applied to enemies with Fully Broken Armour that increases the Physical damage they take from Hits by an additional 20%. This effect stacks with the target's normal Fully Broken Armour.
+Sundered Armour is a Debuff that can be applied to enemies with Fully Broken Armour that increases the Physical damage they take from Hits by an additional 25%. This effect stacks with the target's normal Fully Broken Armour.
+
+Sundered Armour has the same duration as Fully Broken Armour, and the duration is refreshed when applied.
 
 Unless otherwise specified, modifiers to Fully Broken Armour also apply to Sundered Armour. Enemies with Sundered Armour cannot get their Armour Broken further.
 Isolated
@@ -1953,7 +2108,7 @@ While you have this Buff, damage you take is stored. When the Buff expires, you 
 Connected Support Gems
 Two gems are considered Connected if one is socketed into the other, or if both are socketed into a third gem.
 
-A Support Gem socketed in a Meta Skill  is still Connected to that Meta Skill and to all other Skills socketed in that Meta Skill, even if it cannot Support some of those skills.
+A Support Gem socketed in a Meta Skill is still Connected to that Meta Skill and to all other Skills socketed in that Meta Skill, even if it cannot Support some of those skills.
 Summoning Circle
 Activating a Summoning Circle will cause a Boss to be spawned.
 
@@ -1985,9 +2140,11 @@ Plants created by Plant Skills can be Overgrown to gain power in ways detailed o
 Inevitable Critical Hits
 Hits which could potentially be a Critical Hit but do not roll a Critical Hit will re-roll Critical Hit chance until they succeed.
 
-Hits have 30% less Critical Damage Bonus for each time Critical Hit chance was re-rolled.
+Hits have 50% less Critical Damage Bonus for each time Critical Hit chance was re-rolled.
 Monster Effectiveness
 For every 2% increased Effectiveness, Monsters gain 2% more Toughness, 1% more Experience granted and 1% more quantity of items dropped.
+Bloodwell
+Bloodwell is a Buff that causes you to Gain 1% of Damage as Extra Physical damage per 10 Flask charges consumed to grant it.
 Primal Hunger
 100% more Maximum Rage
 Regenerate 1 Rage per second per 4 Rage spent Recently
@@ -1995,18 +2152,20 @@ No Rage effect
 Unique Culture
 Unique items may be closely tied to certain cultures as indicated by an icon in their tooltip. These cultures may hold secrets to manipulating these unique items.
 Wind Skills
-Wind Skills gain additional interactions with other specified Skills, typically Fire Skills.
+Wind Skills are any Skills that create powerful gusts of air.
 Paths Not Taken
 You see what is and what might have been. Reveal a suite of Oracle-only passive tree nodes after Ascending as an Oracle.
 
 On taking The Unseen Path Ascendancy Notable, gain the ability to allocate these nodes.
 Bonded Modifiers
 Some modifiers on Runes and Idols are available only to players who have allocated the Shaman's Wisdom of the Maji Ascendancy Notable.
+Wildwood Empowerment Bonus
+You are gaining the specified bonus effect from Wildwood Empowerment due to having this Charm.
 Vaal Siphoner
 An item with a Vaal Siphoner will require a set number of kills to complete. Once complete the tier of a random modifier on the item will be downgraded and all other modifiers will have their numeric values improved.
 
 These improved modifier will have their values randomised between their current value and 10% above their maximum value.
-Chance can Surpass 100%
+Surpassing Chance
 By default, chance-based stats cap at 100% chance for the result to occur. However, some chances can surpass 100%. In this case, the event for which you have a chance to effect will occur once for each 100% chance for that event you have, and then have a normal percentage chance for it to occur again based on the remaining value.
 
 For example, a Surpassing 215% chance for an event to occur will cause the event to occur twice (once for each 100% chance) and have a 15% chance for it to occur a third time.
@@ -2018,6 +2177,10 @@ Splash Damage
 Strike Skills can be made to deal Splash damage when hitting an enemy, causing an additional Hit to other enemies around the one hit by the Strike.
 
 The base radius of Splash damage is 1.5 metres.
+Divine Strikes
+Strikes deal Splash Damage
+100% of your Splash Damage is Converted to Lightning
+Strikes Gain 15% of your Damage as Extra Lightning Damage
 Activating Marks
 Marks all have a condition that makes them Activate.
 When a Mark Activates, it will cause an extra effect and then be Consumed.
@@ -2030,7 +2193,7 @@ When Igniting a target which has already been Ignited by the same use of this Sk
 
 Ignites cannot Compound when reflected, or when applied by Oil Ground that has been Ignited. They will neither remove existing Ignite, nor get any boost to Ignite Magnitude.
 Drenched
-Drenched is a Debuff that causes enemies to be easier to Shock and Freeze.
+Drenched is a Debuff that makes hits against the affected target have 50% more chance to Shock and 25% more Freeze buildup.
 Storm Skills
 Storm Skills are long-duration weather-based Skills that have special interactions with other effects.
 Maximum
@@ -2084,7 +2247,7 @@ Medallions are obtained from Atziri's Temple and can be used to modify the Templ
 Ailment Application
 Modifiers to Ailment Application apply to:
 Bleeding, Poison and Shock chance
-Flammability, Freeze and Electrocution Buildup.
+Flammability Magnitude, and Freeze and Electrocution Buildup.
 Vaal Beacon
 Activating Vaal Beacons Energises Crystals allowing access to Atziri's Temple.
 
@@ -2099,6 +2262,16 @@ Each Mirror offers a rare item of one of the following base types:
 • Gloam Amulet
 • Penumbra Amulet
 • Tenebrous Amulet
+Ready Stance
+Some Sword Skills can be held down to enter a Channelled Ready Stance after the Skill ends. Many Sword Skills have more powerful effects if used while in Ready Stance. The Skill that places you in Ready Stance may also be able to place you in Blood Stance or Sand Stance, which grant even more powerful effects to specific Skills. These stances otherwise function identically to, and count as, Ready Stance.
+
+Using a Skill normally breaks you out of Ready Stance, but Warcries and Marks maintain Ready Stance when used.
+
+Ready Stance can be Channelled indefinitely, but you move more slowly while doing so.
+Blood-Soaked
+If you are not in Blood Stance, Skills that have extra effects when used in Blood Stance will Consume Blood-Soaked to behave as if you were.
+Sand-Ingrained
+If you are not in Sand Stance, Skills that have extra effects when used in Sand Stance will Consume Sand-Ingrained to behave as if you were.
 Soaring Ground
 Soaring Ground grants 30% increased Evasion Rating, 40% increased damage while on Full Life, and Onslaught to you or Allies standing on it. These effects Linger for 1 second.
 
@@ -2156,7 +2329,7 @@ Empowerment does not inherently increase rewards but some effects add rewards wh
 Abandoned City
 Abandoned Cities have very few living inhabitants.
 
-Monsters in the area are replaced by Undead. These undead have 50% chance to drop non-equipment items instead of equipment.
+Monsters in the area are replaced by Undead. These undead have a 50% chance to drop non-equipment items instead of equipment.
 
 Abandoned Cities have 25% increased Chests in the area.
 Exceptional Item
@@ -2177,6 +2350,12 @@ Invaded Cities have their natural inhabitants plus 15 extra Packs of another fac
 Invaded Cities gain the Biome bonuses of the invading faction.
 
 The Factions are the Ezomyte, Faridun and Vaal.
+Wind Blades
+Wind Blades are a Debuff inflicted by Hits, which stores 20% of the Pre-mitigation Physical Hit damage of the Hit that inflicts it.
+
+A maximum of 10 Wind Blades can be on a target at once.
+
+Wind Blades on a target activate after a default 2 second delay, which is reset if any new Wind Blades are added. When activating, they deal unscalable Hit damage to the target equal to the stored damage, and are then removed. Targets killed by this damage are Dismembered.
 Crafted Modifiers
 Some methods of item crafting guarantee that a specific Modifier will be crafted onto the item. An item can only have one Crafted Modifier, but they otherwise behave identically to other Modifiers.
 
@@ -2225,6 +2404,12 @@ For example:
 • Wrapped Quarterstaff and Long Quarterstaff are both Quarterstaff Base Types
 • Stocky Mitts and Linen Wraps are both Gloves Base Types
 • Lesser Mana Flask and Greater Mana Flask are both Mana Flask Base Types
+Wildwood Empowerment
+Wildwood Empowerment grants you Bonuses based on each of your Charms. Bonuses are different if the Charm is Unique.
+
+You can see which Bonuses you are getting for each of your Charms by hovering over them.
+
+You cannot benefit from multiple of the same Wildwood Empowerment Bonus.
 Mage's Legacy
 There are a number of possible Mage's Legacies, each granting a different bonus:
 • Legacy of Amethyst
@@ -2304,7 +2489,9 @@ Certain effects can cause Cascadable Skills to Cascade, making them also affect 
 
 A Cascadable Spell that Repeats will not Cascade or Echo while Repeating.
 Anaemia
-Anaemia is a Debuff that allows more than 10 Corrupted Blood debuffs to be applied to a target. The Magnitude of Anaemia determines how many additional Corrupted Blood stacks to be applied.
+Anaemia is a Debuff that increases the amound of additional Life Loss caused by Corrupted Blood on the target.
+
+The Magnitude of Anaemia is determined by the effect that inflicts it, and it lasts for 60 seconds.
 Phased Form
 Phased Form is a notable Ascendancy Passive Skill granted by Chronomancer granting the following stats:
 
@@ -2324,6 +2511,8 @@ Activating a Precursor Terraformer will change a group of nearby Basic Maps to t
 The Terraformer shows which biome it will change maps to. All maps in the Terraformed area will be replaced with maps that can appear in the shown biome.
 Ancient Modifiers
 Ancient Modifiers are fragments of Precursor power, adding many varied bonus effects to areas throughout the Precursor Fortress and beyond.
+
+Ancient Modifiers cannot appear in Cities.
 Congealed Mist
 A mysterious Augment that shifts and shimmers. Is that whispering you hear?
 Seals and Sealed Skills
@@ -2383,6 +2572,16 @@ Minions have 3% increased Skill Speed
 Each stack has an independent duration of 8 seconds. Maximum 5 stacks.
 Aldur's Legacies
 Aldur's Legacies are Augments which have taken the power of a Ezomyte Unique or Kalguuran Unique. You may not have more than one Augment of this type socketed at a time.
+Leviathan Scales
+Each Leviathan Scale grants:
+• 4% more Armour
+• +25% of Armour also applies to Lightning Damage.
+
+Leviathan Scales never expire, but one Scale is lost each time you are Stunned. Maximum 10 stacks.
+Changes to Allowed Modifier Count
+Changes to the number of Prefixes or Suffixes allowed on an item are applied to the base limit imposed by the item's Rarity. For example:
+• An item with +1 Suffix Modifier allowed can have 1 Prefix and 2 Suffixes when Magic, or 3 Prefixes and 4 Suffixes when Rare
+• An item with -1 Prefix Modifier allowed and -1 Suffix Modifier allowed can have no Prefixes or Suffixes when Magic, and 2 Prefixes and 2 Suffixes when Rare
 Corrupted Monsters
 Corrupted Monsters have an additional Corrupted Modifier.
 
@@ -2405,6 +2604,8 @@ Pure Emotions
 Adds additional monster packs to the encounter.
 
 Additional monster packs will be added to all remaining waves in the Simulacrum.
+Indomitable Will
+Modifiers which add a percentage of maximum Energy Shield to your Stun Threshold or Ailment Thresholds add a percentage of maximum Mana instead.
 Otherworldly Nemesis
 A skill created by Ailith that adds an additional Pack with a Rare Monster to each wave.
 Dreamer's Inspiration
@@ -2415,6 +2616,9 @@ Dreamer's Gift
 A skill created by Ailith that sacrifices half her life to grant players 100% increased Item Rarity in Breach Hives.
 Dreamer's Might
 A skill created by Ailith that sacrifices half her life to grant players 1000% more Damage and immunity to Damage for 10 seconds.
+Molten Gold
+Molten Gold is a Debuff which lasts 8 seconds.
+Afflicted targets have their Movement Speed Slowed by 20%, take 50% of Physical, Cold and Lightning Damage from hits as Fire Damage, and drop 20% increased amount of Gold.
 Verisium Sentry
 Verisium Sentries are ancient remnants of Kalguuran technology found within Expeditions.
 
@@ -2578,23 +2782,423 @@ Power Rune
 Power Rune
 Runes gain:
 Empowered
+Fragile Regrowth
+Fragile Regrowth is a stacking Buff. When Hit, lose all stacks of Fragile Regrowth to recover 10% of your maximum Life and Mana per stack over 4 seconds.
+
+Maximum of 10 stacks.
+Avoiding Upfront Mana Costs
+Avoided Upfront Mana Costs are a chance when spending Mana on Upfront Costs to not consume that Mana.
+
+The chance to avoid scales with the amount of Upfront cost, with larger costs being harder to avoid.
+Executioner
+The Executioner Buff grants 100% increased Culling Strike Threshold and 100% increased Damage with Hits against Enemies that are on Low Life
+
+It lasts for 20 seconds by default.
+Bladed Weapons
+Swords, Axes, and Daggers have blades.
+Decay
+Decay is a Debuff that is applied to enemies by a number of Chaos skills.
+
+Decay does not inherently affect the target, but several skills which inflict damage over time can remove Decay from the target to deal higher damage until all the Decay is depleted.
+
+Decay is displayed as purple cracks on an enemy, and being fully Decayed indicates that you can use a Decay removing skill for at least 3 seconds.
+Undead
+Undead are one of the Monster Categories.
+
+Undead minions are a subcategory of occult Minions with the undead Monster Category.
+Dismember
+Some Hits will Dismember Monsters they kill. This destroys their Corpse.
+
+Monsters killed by Wind Blades are always Dismembered.
 Ruin
 Ruin is gained if you are hit by a Stalking Shade inside the Trial of Chaos.
 
 Fail the Trials on reaching 7 Ruin
+Ruptured Bleeding
+Rupturing Bleeding causes a portion of its damage to be dealt at a vastly accelerated rate. Rupturing Bleeding causes the damage it would do to be dealt over 0.1 seconds instead of the duration it would normally take. Rupturing Bleeding still deals extra damage to targets that are moving or have Aggravated Bleeding.
+
+Rupturing Bleeding does not change the total amount of damage dealt by the affected Bleeding Debuff. It just causes it to be dealt more quickly, and the Bleeding to expire sooner as a result.
+
+The amount of damage or duration that can be Ruptured is capped by the remaining damage or duration of the affected Bleeding Debuff.
+Blood Ground
+Blood Ground deals Physical damage over time to enemies standing in it, and lasts 4 seconds by default.
+Boosted by Blood Ground
+Skills which can be boosted by Blood Ground are granted benefits when passing over Blood Ground.
+
+Each skill is affected differently:
+• Tornado: Deals 100% more Physical damage.
+• Twister: Gains 50% of damage as extra Physical damage.
+• Whirling Slash: Gains 50% of damage as extra Physical damage.
+• Whirlwind Lance: Gains 50% of Damage as extra Physical damage.
+• Cyclone: Becomes Blood-Enhanced.
+Embrace the Night
+You have no Spirit
+Base Maximum Nightguard is 100
++10 to Maximum Nightguard per Level
+If you would lose Energy Shield or Life from taking Damage, Reserved that much Nightguard instead if able
+Nightguard Reservation lasts for 5 seconds
+Mysticism
+Mysticism is a Buff that grants:
+15% more Spell Damage
+Spells have Mana costs Converted to Energy Shield costs.
+Forged in Flame
+Gain Forge in Flame by Striking your Molten Forge.
+
+Each time you use a Slam Skill, expend 1 Forged in Flame to Gain 25% of damage as Extra Fire Damage for that Slam.
+
+Maximum of 10 stacks.
 Abyssal Fissure
 Abyssal Fissures are a group of areas which contain Abysses.
 
 These Abysses are always of a single faction, with the final area leading to that faction's boss. Abyssal monsters become stronger and more frequent further along the Fissure.
+Triggering Matching Skills
+DNT Some support gems that provide a Triggered skill for the supported skill to Trigger provide two versions of that skill, one which is an Attack, marked with (A), and one which is a Spell, marked with (S).
+
+Triggering the Matching version of that skill means that if the supported skill causing it to Trigger is an Attack, it will Trigger the Attack version of the triggered skill, and if it is a Spell, it will Trigger the Spell version.
+If the supported skill is neither an Attack nor a Spell, then it will Trigger the Attack version of the Triggered skill if you have a Martial Weapon equipped, or the Spell version if you do not.
+Sacrificial Flame
+Maximum 3 Sacrificial Flame. Sacrificial Flame expires if you do not gain any for 12 seconds.
+Defiler
+Defiler is a Buff that causes the bones of corpses to orbit you. Having any amount of Defiler grants 10% more Physical Spell damage.
+
+You can accumulate a maximum of 10 Defiler, but gaining more does not affect the Magnitude, it just allows effects which expend the buff to do so more times.
+Bone Skills
+Bone Skills make use of Osteomancy to deal Physical Damage with bones.
+
+Spells using bone magic can be buffed with Defiler.
+Added Attack Time
+Added Attack Time is added to your weapon's base attack time, making the Attack take longer to use. Attack speed modifiers apply to Added Attack Time as normal.
+Purified Corpses
+Purifying Corpses prevents them from being consumed by any entity.
+
+Undead or Demons that are Purified Explode, dealing a tenth of their maximum Life as Lightning Damage
+Buried Blade
+Buried Blade is a Triggered skill which is Triggered certain skills and effects, such as Earthrend.
+
+It makes a blade emerge from the ground, damaging nearby enemies and persisting for a duration. These Blades can be charged by Chaining Lightning beams, causing them to fire their own Chain Lightning at nearby targets.
+Bejewelled
+Bejewelled items have one or more Jewel Sockets and cannot gain Augment Sockets.
+Blood Harvest
+Blood Harvest is a Buff that makes you Blood-Soaked and Vampirically Boosts your Strike skills for as long as it lasts.
+Vampirically Boosted
+Vampiric Boost is a Boost which can Empower skills which Hit targets.
+
+Vampirically Boosted Skills deal 30% more Physical damage and Leech 30% of Physical damage as Life.
+Vampiric Sand Disks
+Vampiric Sand Disks deal 30% more Physical damage and Leech 30% of Physical damage as Life. When a Vampiric Sand Disk expires, it triggers a Blood Pool.
+Lunaris Boosted
+Lunaris Boost is a Boost which can Empower Strike skills.
+
+Lunaris Boosted Strikes:
+• Convert 100% of their Physical damage to Cold damage
+• Inflict 100% increased Freeze buildup
+• Allow Freeze they inflict to be Consumed 1 additional time before being removed.
+Holyflame Boosted
+Holyflame Boost is a Boost which can Empower Strike skills.
+
+Holyflame Boosted Strikes:
+• Convert 100% of their Physical damage to Fire damage.
+• Create Consecrated Ground in a radius of 2.5 metres around targets, lasting 4 seconds.
+• Cause targets Ignited by them to take 20% increased damage.
+Boosted
+Boosted Skills are skills which are any of the following:
+• Ancestrally Boosted
+• Holyflame Boosted
+• Lunaris Boosted
+• Vampirically Boosted
+• Runically Boosted
+
+Skills can have multiple different boosts at the same time.
+
+Boosted skills are considered Empowered, and there are a number of stats and modifiers that apply to boosted skills, in addition to the innate effects of the specific boost they have.
+Fragment
+Fragments are the Projectiles from Fragment skills. They fly a short distance when fired, and Detonate to deal damage in an area. If multiple Fragments are fired at the same time, only one of them can damage a single enemy.
+
+Fragment skills are Triggered skills which are Triggered by a variety of other Skills. Each Fragment skill fires Fragments as Projectiles, but the kind of damage they deal will vary depending on the specific skill.
+
+Some skills can interact with Fragments. Unless otherwise specified, each Fragment can only interact with a single Skill use during its lifetime.
+Rallying
+Rallying provides Allies in your Presence added Attack damage equal to the Rallied value.
 Released Azmeri Spirits
 Azmeri Spirits can be released from various Possessed monsters.
 
-Released Spirits have a chance to manifest into the world with a portion of the empowerment the monster was possessed with.
+Released Spirits will manifest into the world with half of the empowerment the monster was possessed with, reduced with each Spirit Possessing the monster.
+Stealth
+Stealth calls upon the power of the underworld to shroud your movements. While you are in Stealth, enemies will not be aware of you. Enemies that are currently fighting you will immediately lose track of you, though most Unique Monsters will lash out wildly in an attempt to find you.
 
-Released Spirits have 1% chance to manifest per 2% empowerment. This empowerment is shared with each Spirit released, and the Released Spirit has half of this empowerment once released.
+While you are in Stealth, enemy Detection Ranges will be visible. When you enter an enemy's Detection Range, a cone extends from the enemy towards you. If it touches you before you leave their Detection Range, the enemy will detect you and break your Stealth. If you are Sprinting, the enemy will detect you immediately. Larger enemies have larger Detection Ranges and Unique Monsters have extremely large Detection Ranges. Blinding an enemy dramatically reduces its Detection Range.
+
+Dealing or taking Hit damage or using a Skill also breaks Stealth, including if your Minions or Totems Hit an enemy. Traps and Marks are exceptions which do not break Stealth, and Traps will not be Triggered by enemies while you are in Stealth.
+
+Whenever you enter Stealth, all enemies in the vicinity gain High Alert for 8 seconds.
+
+Skill Cooldowns do not recover while in Stealth, though Traps regain one cooldown use upon entering Stealth. You have no Presence while in Stealth.
+Ambushing
+An Attack is Ambushing if it is used while you are in Stealth and causes you to break Stealth.
+
+Any Hit from an Ambushing Attack is an Ambushing Hit. If you deal an Ambushing Hit to a target, you have Ambushed that target.
+High Alert
+Enemies on High Alert have 30% increased Detection Range, and move around much more than usual if they cannot find you.
+
+Unique monsters cannot be Blinded while on High Alert.
+Surprised
+Surprised is a Debuff that causes Critical Hit chance against the target to be Lucky. This is removed when the affected target receives a Hit, and lasts for 4 seconds unless otherwise specified.
 Vaal Relics
 Vaal Relics are found within Frigid Bluffs Grand Expeditions and as a modifier on Expedition Tablets.
 
 These Relics can be unearthed, similar to Verisium Remnants and add their modifiers to anything excavated with the explosive that destroys the Relic and any excavated with future explosives in the chain.
 
 Unlike Verisium Remnants, Vaal Relics have predefined modifiers that cannot be modified.
+Arcane Archery
+You can equip a Wand while wielding a Bow
+50% less bonuses gained from Equipped Wand
+Earthen Formation
+Earthen Formations are pieces of earth extruding from the ground, commonly formed by Slamming the ground.
+
+Warcries performed near the Earthen formations cause them to shatter, damaging surrounding enemies.
+Rain Skills
+Rain Skills include any skill which rains Projectiles from above.
+Jolt
+Each Jolt increases Lightning Damage taken by the target by 5%.
+
+The duration of Jolt is equal to the duration of the Electrocution applied to the target, and is refreshed whenever that target is Electrocuted.
+Opening Blows
+A Hit is considered an Opening Blow if the enemy hit is above a certain life threshold (before the damage of the Hit is applied). For Normal Enemies this threshold is at 65% or higher, Magic enemies at 80%, Rare at 90% and Unique at 95%.
+Shade
+Shades are spectral clones of you. Enemies cannot distinguish between you and your Shades, and will target a Shade as if it were you.
+
+Shades cannot move and will not act on their own, but Ambushing with a Melee Attack will cause your Shades to Echo that Attack if they are in range of a target.
+
+Shades have a default duration of 6 seconds (unless killed faster), affected by modifiers to Skill Effect Duration. You have a default Shade Limit of 3.
+
+Unlike most lingering effects of Skills, Shades are not tied to the Weapon Set that is active when they are created. They can weapon swap, and their Skills and Limit update based on your current active Weapon Set.
+Darkness
+Ambushing Attacks expend all of your Darkness to deal 2% more damage per Darkness expended. By default you have 30 maximum Darkness, and Darkness only decays if you do not gain any for 30 seconds.
+
+Darkness and Rage fight for control of your emotions. Gaining Darkness while you have Rage will cause you to lose Rage if there isn't space for both, and vice versa.
+Reckoning
+Reckoning is a Buff that grants your Strikes Splash Damage with 20% more area of effect per stack.
+
+Lose all stacks of Reckoning when you use a Strike Skill.
+
+Maximum 10 stacks of Reckoning.
+Engulfed In Darkness
+Engulfed in Darkness is a Debuff. Engulfed targets are Blinded for as long as they are Engulfed, and Impaling them grants the Impaler 1 Darkness up to 50 times per second.
+
+By default, Engulfed in Darkness can be Consumed 1 additional time from Rare enemies before being removed, or 2 additional times from Unique enemies.
+Agility
+Agility is a Buff that grants you the benefits of Sprinting while active.
+
+The Buff lasts until you move 6 metres.
+Packleader
+You cannot have Non-Pack Companions.
+
+Companions do not attack Enemies unless you Command them to, or you have used a Melee Attack Recently.
+
+Companions gain 6% more Damage for each Melee Attack you've used in past 8 seconds, up to 30%.
+
+You can have any number of different Packs of Companions.
+Pack Companion
+Pack Companion skills summon a group of Companions as a Pack. The Pack is treated as a single Companion for effects that limit the number of Companions you can have, regardless of the number of Companions in the Pack.
+Champion of Theopolis
+Champion of Theopolis is a Buff that causes Bleeding you inflict to deal Damage 10% faster and increases your Armour by 30%.
+Champion of Sarn
+Champion of Sarn is a Buff that causes your Skill Speed to be increased by 10% and increases your Evasion Rating by 30%.
+Master of the Arena
+Master of the Arena is a Buff gained by having both Champion of Sarn and Champion of Theopolis, removing both.
+
+While you are a Master of the Arena; Bleeding you inflict deals Damage 15% faster, Skill Speed is increased by 15% and your Armour and Evasion Rating is increased by 30%.
+
+You cannot gain Champion of Sarn or Champion of Theopolis while this Buff is active.
+Covered In Ash
+Covered In Ash is a debuff which causes 100% increased Flammability magnitude inflicted on the target. Unless otherwise stated, this debuff lasts for 4 seconds.
+Ravenous
+Ravenous is a Debuff that causes Hits against the target to have 100% more amount of Life Leeched.
+Tribute of Beidat
+Tribute of Beidat is a stacking Buff that grants:
+All Spell Damage can Pin
+Spells remove a stack when Cast to Gain 2% of Damage as Extra Physical Damage against Pinned Enemies per stack
+Charged Sparks
+DNT Charged Sparks is a Buff that causes Spells to Trigger Sparks on use.
+
+Maximum 3 stacks.
+Flame Training
+Flame Training causes Attacks to Gain 4% of Damage as Extra Chaos Damage, and stacks up to 5 times.
+Rearming Hazards
+Hazards can be made to Rearm after enemies set them off, allowing them to be set off again before they are destroyed.
+Forgemarks
+Forgemarks are unfinished modifiers which can be revealed by Reforging the item in the Reforging Bench, transforming them into new Fractured Modifiers from the pool of Modifiers that could normally appear on the item.
+
+There is no limit to the number of Forgemarks an item can have, but you cannot Forgemark an item that already has a Fractured Modifier.
+
+Greater Forgemarks transform into Fractured Modifiers with a Minimum Modifier Level of 35.
+
+Perfect Forgemarks transform into Fractured Modifiers with a Minimum Modifier Level of 50.
+Bloodmarks
+Bloodmarks behave identically to Forgemarks, but transform into exclusive Bloodforged Modifiers when the item is Reforged.
+
+An item may only have a single Bloodmark.
+Upgrading Forgemarks
+Upgrading Forgemarks are type of Forgemark that do not roll a new modifier when Reforging the item, but instead upgrades the tier of the Forgemarked modifiers by 1 level.
+
+They are only available in Acts 1 and 2, and cannot be used on items higher than item level 35.
+Sprint
+Sprinting grants 50% increased Movement Speed by default.
+
+If you are Hit while Sprinting you will be Heavily Stunned, causing you to fall over.
+Missions
+Missions are battles that take place across Wraeclast.
+
+Missions can be started by speaking to Varric and choosing a Mission to complete.
+
+You will head to the battlefield where you must ready your troops for war.
+Stolen Sight
+Vision is a valuable tool of the master thief. The Stolen Sight Buff grants:
+• 20% more Accuracy Rating
+• 20% more Evasion Rating
+• 30% increased Critical Hit Chance
+
+Modifiers to Magnitude of Blind you inflict also apply to Stolen Sight.
+Trarthan Rebellion Technique
+You can use Grenade Skills with any Main Hand Martial Weapon
+Grenade Skills require consuming 10 Mana Flask charges
+Player Hideout
+Contains a Player Hideout which has a Corrupted Precursor Beacon.
+Corrupted Precursor Beacon
+A Corrupted Precursor Beacon can be activated in a Player Hideout on the Atlas. Interacting with it allows you to apply modifiers to a selected Map, which will also affect a number of its adjacent Maps. Completing the last of the affected Maps spawns a Reward Chest which drops a special Reward.
+Runic Influx
+Runic Influx grants 40% less Damage taken from Hits, scaling down to 10% over 10 seconds, at which point it will then scale back up to 40%. It also grants 10% less damage taken from damage over time, scaling up to 40% over 10 seconds, at which point it will then scale back down to 10%.
+Sulphite Intoxication
+Sulphite Intoxication is a Buff which grants:
+• 10% increased movement speed
+• +20% to all Elemental Resistances
+• Gain 30% of Damage as Extra Lightning Damage
+
+By default it lasts for 6 seconds.
+Neurotoxin
+Certain effects allow Chaos damage from Hits to inflict Neurotoxin. Neurotoxin accumulates until it reaches 100%, then Immobilises the target for 5 seconds, preventing them from moving or acting. Players instead have their movement speed Slowed by 70% and cannot act for 3 seconds. In all cases, the target also takes 20% increased Chaos damage for the duration.
+
+The base Magnitude of Neurotoxin is 1% for every 5% of the target's Ailment Threshold dealt as Chaos damage. Neurotoxin from multiple Hits stacks, but all accumulated Neurotoxin on a target is lost if they do not gain any for 8 seconds.
+
+A target that accumulates 100% Neurotoxin while already Immobilised will maintain 100% Neurotoxin until they gain more while no longer Immobilised.
+
+Targets are immune to Neurotoxin for 12 seconds after its effects end.
+Crossbow Reloading
+Crossbow Ammunition needs to be reloaded once you have run out of bolts to fire. This occurs automatically if you run out of bolts, or can be performed manually be reusing the currently active Ammunition Skill. Once an Ammunition Skill has been deactivated for a duration equal to its Reload time, it passively Reloads.
+
+Base Reload time is determined by your equipped Crossbow. Final Reload time is affected by modifiers to Attack speed, as well as modifiers to Reload speed.
+Blood Fever
+Blood Fever is a Debuff that causes the target to gain Corrupted Blood. By default they gain Corrupted Blood equal to 2% of their maximum Life per second.
+
+It also prevents Damage over time from removing Corrupted Blood from the target.
+Satiated
+Satiated is a Buff that stacks up to 10 times, lasts 8 seconds and grants:
+Gain 2% of Damage as Extra Physical Damage
+1% increased maximum Life
+Haunted
+Haunted is a Debuff that reduces enemy Stealth detection range by 20%, and Damaging Ailments inflicted on Haunted enemies deal 10% more damage over time.
+Killstreak
+Killstreak causes you to become stronger the more monsters you kill within an area, unlocking bonuses at the milestones below.
+
+Milestone rewards are permanent within each area. If you go 8 seconds without killing an enemy, your Killstreak resets to the highest milestone you've achieved.
+
+Milestones:
+• 25: 15% More Evasion and Energy Shield
+• 60: Gain 20 Reapers Touch (once per area)
+• 100: Gain 5 life on Opening Blow
+• 150: Enemies in your Presence are Haunted
+• 250: 8% increased Skill Speed
+• 400: Intimidate enemies in your Presence on kill
+• 600: Gain 5% increased Critical Hit chance per second up to 40%, resetting when you Critically Hit
+• 800: 50% increased Opening Blow Threshold
+• 1000: Culling Strike against Unique Enemies, with 100% increased Culling Strike Threshold
+Shadowcloak
+Shadowcloak is a stacking Buff with infinite duration.
+
+Each stack of Shadowcloak causes you to take -1 Pre-mitigation Physical Damage from Hits. You lose stacks equal to the amount of damage that was Mitigated.
+Beast
+A Beast takes 100% more Lightning Damage.
+Ordnance
+Ordnance can be used to bypass the cooldown of Grenade and Trap Skills.
+
+Maximum of 3 Ordnance.
+Knight Standard
+Standards are a selection of Skills provided by the Knight Ascendancy which are Triggered when you place a Banner.
+Medved's Felling
+Medved's Felling grants Supported Skills:
+20% of maximum Rage on Melee hit
+5% increased Attack Speed per 5 Rage
+Prospero's Coin
+Prospero's Coins can be socketed into the Assassin's Ascendancy Passive Tree to grant bonuses, and can only be obtained or Equipped if you have the Prospero's Blade node allocated.
+Echoing Skills
+Clones of the player, such as Shades and Ancestral Spirits, can Echo Skills you are performing. The Echo deals 50% less damage, but is otherwise identical to the portion of the Skill you perform and is part of the same Skill use. Any damage dealt is dealt by you, not the clone.
+
+The damage penalty for Echoing Skills does not apply to other Skills performed by clones.
+
+Conditional Skills cannot be Echoed.
+Withering Disintegration
+Withered you inflict also increases Chaos Hit Damage Taken.
+You deal no Damage over Time.
+Indomitable Will
+Modifiers which add a percentage of maximum Energy Shield to your Stun or Ailment Threshold add a percentage of maximum Mana to your Stun or Ailment Threshold instead
+Spectral Shade
+Spectral Shades have 100% of Physical damage converted to Chaos damage.
+Festering Wounds
+Poison has 2% more Effect on targets per Festering Wound they have. Targets can have up to 20 Festering Wounds, each of which lasts for 4 seconds by default.
+Pinnacle of Power
+Citadel Bosses that have reached their Pinnacle of Power have double Effectiveness, drop double Crisis Fragments and drop an additional Lineage Support.
+Fragments of Precursor Power
+Every second map completed within a City will add Fragments of Precursor Power to the nearest Citadel.
+
+When the Citadel Boss is defeated each Fragment of Precursor Power will add a modifier to a nearby non-City Area. These modifiers are typically associated with a particular endgame mechanic or Extra Content.
+
+Citadels with many Fragments will add modifiers associated with multiple mechanics or Extra Content types.
+Troop Recruitment
+Troops can be hired from Varric for a gold fee. Once hired, they can be used as part of your Army during Missions.
+Recruitment Opportunity
+Completing this encounter will reveal new Troop Recruitment opportunities from Varric.
+Aimed Shot
+Aimed Shot causes Projectiles to start with 0% increased Critical Hit Chance against targets in the first 3.5 metres of their movement, scaling up with distance travelled to reach 100% after 7 metres
+Danced with Death
+DNT Danced with Death is a Debuff from the Dance with Death Keystone disabling Parry from guaranteeing a Heavily Stun on Enemies.
+Endgame Missions
+Endgame Missions are battles that take place across the Atlas.
+
+They can be started by selecting an accessible Mission on the Atlas and providing a Waystone.
+
+You will head to the battlefield where you must ready your troops for war.
+Recruitment Outpost
+Completing a Map connected to a Recruitment Outpost will allow you to recruit Troops from it. Once recruited, they can be used as part of your Army during Endgame Missions.
+
+The difficulty of the connected Map when completed determines the number of Troops made available.
+Bloodbound Feeder
+Bloodbound Feeders are a type of Azmeri Spirit, a swarm of bats which applies Sanguar's Touch.
+
+Sanguar's Touch causes a significantly increases damage, skill and movement speed, Toughness and rarity of dropped items.
+
+Sanguar's Touch can apply to Spirit-Influenced monsters but Bloodbound Feeders cannot Possess monsters.
+Blocking
+Blocking Skills, allow you raise a Shield or Weapon to enter a guarding state where you will Block incoming Hits regardless of your regular  Chance to Block.
+
+Some Blocking Skills are restricted to only Block Hits from certain directions or within a certain range. Your regular Chance to Block can still apply to other Hits while Blocking with a Skill.
+Adjacent
+Adjacent Troops are directly in front of, behind, left and right of a Troop
+Aligned
+Aligned Troops are in a line in front of, behind, left and right of a Troop
+Invigorated
+Deal 100% more Damage
+Inspired
+Deal 50% more Damage
+Siphoned
+50% less Life
+Endurance
+50% more Life
+Fire Damage
+Deals 100% more Damage to Troops Vulnerable to Fire.
+Deals 50% less Damage to Troops Resistant to Fire
+Lightning Damage
+Deals 100% more Damage to Troops Vulnerable to Lightning.
+Deals 50% less Damage to Troops Resistant to Lightning
+Cold Damage
+Deals 100% more Damage to Troops Vulnerable to Cold.
+Deals 50% less Damage to Troops Resistant to Cold
