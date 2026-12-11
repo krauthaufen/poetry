@@ -439,6 +439,11 @@ type Model =
       More : bool
       Selected : int option
       Hovered : int option
+      /// The passive the tooltip is of: the pinned one, or else the one under the mouse.
+      Looked : int option
+      /// Whether that one is pinned. (Said here: the view compiler took `m.Selected.IsSome`, and a
+      /// match on it, for true, so the tooltip under the mouse came as a pinned one or not at all.)
+      Held : bool
       Level : int }
 
 let init : Model =
@@ -451,7 +456,7 @@ let init : Model =
       Centre = V2d (0.0, 0.0); Height = 9000.0
       Camera = { Sky = V3d (0.0, 1.0, 0.0); Location = V3d (0.0, 0.0, 7794.2); Forward = V3d (0.0, 0.0, -1.0); Up = V3d (0.0, 1.0, 0.0); Right = V3d (1.0, 0.0, 0.0) }
       Near = 7000.0; Far = 8600.0
-      Touches = []; Travel = 0.0; Page = V2d (0.0, 0.0); Pending = None; Choices = Map.empty; JewelSprites = Map.empty; Jewels = Map.empty; Unlocks = Map.empty; Opened = Data.pack (Data.ofList ([] : V3f list)); OpenedUv = Data.pack (Data.ofList ([] : V2f list)); Sought = ""; Hits = 0; Found = Data.pack (Data.ofList ([] : V3f list)); FoundUv = Data.pack (Data.ofList ([] : V2f list)); Gain = Data.pack (Data.ofList ([] : V3f list)); GainUv = Data.pack (Data.ofList ([] : V2f list)); Loss = Data.pack (Data.ofList ([] : V3f list)); LossUv = Data.pack (Data.ofList ([] : V2f list)); Change = 0; Rings = Data.pack (Data.ofList ([] : V3f list)); RingsUv = Data.pack (Data.ofList ([] : V2f list)); Pressing = ""; Foes = []; Allies = []; Happened = []; Lasts = 0.0; Field = 100.0; Middle = V2d (0.0, 0.0); Began = -1.0; Stands = Map.empty; Clock = 0.0; Stage = []; Warm = []; Round = 0; Runs = 0; More = false; Selected = None; Hovered = None; Level = 0 }
+      Touches = []; Travel = 0.0; Page = V2d (0.0, 0.0); Pending = None; Choices = Map.empty; JewelSprites = Map.empty; Jewels = Map.empty; Unlocks = Map.empty; Opened = Data.pack (Data.ofList ([] : V3f list)); OpenedUv = Data.pack (Data.ofList ([] : V2f list)); Sought = ""; Hits = 0; Found = Data.pack (Data.ofList ([] : V3f list)); FoundUv = Data.pack (Data.ofList ([] : V2f list)); Gain = Data.pack (Data.ofList ([] : V3f list)); GainUv = Data.pack (Data.ofList ([] : V2f list)); Loss = Data.pack (Data.ofList ([] : V3f list)); LossUv = Data.pack (Data.ofList ([] : V2f list)); Change = 0; Rings = Data.pack (Data.ofList ([] : V3f list)); RingsUv = Data.pack (Data.ofList ([] : V2f list)); Pressing = ""; Foes = []; Allies = []; Happened = []; Lasts = 0.0; Field = 100.0; Middle = V2d (0.0, 0.0); Began = -1.0; Stands = Map.empty; Clock = 0.0; Stage = []; Warm = []; Round = 0; Runs = 0; More = false; Selected = None; Hovered = None; Looked = None; Held = false; Level = 0 }
 
 /// The camera straight above the centre, so far up that `Height` of the tree is seen through
 /// its 60 degree lens; the depth range close around the tree's plane (its layers are a unit
@@ -1991,6 +1996,8 @@ let update (msg : Msg) (m : Model) : Model =
              && n.Anointed = m.Anointed && n.Ascendancy = m.Ascendancy && n.Jewels.Count = m.Jewels.Count then n
         else { n with PointsSaid = points n }
     // (what the passive looked at would take or give back, drawn on the tree)
+    let looked = if n.Selected.IsSome then n.Selected else n.Hovered
+    let n = if n.Looked = looked && n.Held = n.Selected.IsSome then n else { n with Looked = looked; Held = n.Selected.IsSome }
     if n.Selected = m.Selected && n.Hovered = m.Hovered && n.Allocated = m.Allocated && n.Passives.Length = m.Passives.Length && n.Ascendancy = m.Ascendancy then n
     else plan n
 
@@ -2646,8 +2653,8 @@ let private tab (m : Model) (key : string) (name : string) : Node<Msg> =
 
 /// The tooltip of the pinned passive (with what can be done to it) or the one under the mouse.
 let private tooltip (m : Model) : Node<Msg> =
-    let pinned = m.Selected.IsSome
-    match (if pinned then m.Selected else m.Hovered) |> Option.bind (fun i -> m.Passives |> Array.tryFind (fun p -> p.Id = i)) with
+    let pinned = m.Held
+    match m.Looked |> Option.bind (fun i -> m.Passives |> Array.tryFind (fun p -> p.Id = i)) with
     | None -> div { Dom.Class "passive-tip none" }
     | Some p ->
         let has = m.Allocated.Contains p.Id
