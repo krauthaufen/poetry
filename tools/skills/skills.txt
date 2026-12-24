@@ -274,7 +274,7 @@ Tornado                      used by  5  sets: Tornado
     Create a storm that sucks in enemies and deals Physical damage over time. A Tornado that overlaps an Elemental Ground Surface absorbs that surface's Debuff, applying it to enemies inside the Tornado and causing the Tornado to deal extra damage of that element.
     types without a model: DegenOnlySpellDamage
 Tornado Shot                 used by  5  sets: Impact, Tornado
-    Fire a skyward shot that whips up a Tornado where it lands, dealing Physical damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Tornado are sucked into it, causing the Tornado to spit out a ring of copied Projectiles. Copied Projectiles cannot be copied again, even by further Tornados.
+    Fire a skyward shot that whips up a Tornado where it lands, dealing Physical damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Tornado are sucked into it, causing the Tornado to spit out a ring of copied Projectiles. Copied Projectiles cannot be copied again, even by further Tornados. Returning Projectiles cannot be copied.
     types without a model: ObjectDurability
     not simulated: projectile_damage_modifiers_apply_to_skill_dot, base_modifiers_to_projectile_count_do_not_apply, tornado_shot_projectile_range
 Cluster Grenade              used by  4  sets: Primary Grenade, Mini Grenades
@@ -455,7 +455,7 @@ Chaos Bolt                   used by  2  sets: Chaos Bolt
     unmapped: apply_x_wither_on_hit
     not simulated: active_skill_withered_base_duration_ms
 Contagion                    used by  2  sets: Contagion
-    Afflict a single enemy with a Debuff that deals Chaos damage over time. If the enemy dies while affected by Contagion, it spreads itself, Curses, and other Chaos damage over time Debuffs on the target to nearby enemies. Each PoisonSpread this way is spread to one target in range, other spread Debuffs are spread to all targets. Reanimating or detonating a corpse affected by Contagion will cause the Minion or explosion to spread Contagion on hit.
+    Afflict a single enemy with a Debuff that deals Chaos damage over time. If the enemy dies while affected by Contagion, it spreads itself, Curses, and other Chaos damage over time Debuffs on the target to nearby enemies. Each Poison Spread this way is spread to one target in range, other spread Debuffs are spread to all targets. Reanimating or detonating a corpse affected by Contagion will cause the Minion or explosion to spread Contagion on hit.
     types without a model: AppliesDecay, DegenOnlySpellDamage
     unmapped: base_decay_to_inflict_per_minute, inflict_decay_as_dot_child_buff
 Dark Effigy                  used by  2  sets: Dark Effigy
@@ -730,7 +730,7 @@ Primal Strikes               used by  1  sets: Normal Strikes, Hidden, Final Str
     unmapped: perfect_strike_timing_window_base_ms, primal_strikes_stag_volley_spacing, primal_strikes_number_of_stags
     not simulated: primal_strikes_stag_is_scaled_with_area_of_effect, all_exposure_on_hit_magnitude
 Raging Spirits               used by  1  sets: Raging Spirits
-    While active, Fire Spells you use yourself will also summon Raging Spirits, which are short-lived flaming skulls that rush at nearby enemies and rapidly Attack them, ignoring commands. Enemies will not directly engage these Minions, and can pass through them.
+    While active, Fire Spells you or your Meta Minions use will also summon Raging Spirits, which are short-lived flaming skulls that rush at nearby enemies and rapidly Attack them, ignoring commands. Enemies will not directly engage these Minions, and can pass through them.
     types without a model: CreatesUndeadMinion
 Raise Zombie                 used by  1  sets: Minion Info
     Consume a Corpse or Power Charge to create a short-lived Zombie. Zombies created from Power Charges are Empowered and also create two additional non-empowered Zombies.
@@ -867,7 +867,7 @@ Blazing Glare                used by  0  sets: Blazing Glare
     When Hit, release a Nova of fiery vengeance, dealing Spell Fire Damage and Blinding enemies Hit.
     unmapped: cast_when_hit_%
 Blazing Vortex               used by  0  sets: Impact, Tornado
-    Fire a skyward shot that whips up a fiery Vortex where it lands, dealing Fire damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Vortex are sucked into it, causing the Vortex to spit out a ring of copied Projectiles. Vortices last for a duration, or until they have copied a number of Projectiles. Copied Projectiles can be copied by other Vortices.
+    Fire a skyward shot that whips up a fiery Vortex where it lands, dealing Fire damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Vortex are sucked into it, causing the Vortex to spit out a ring of copied Projectiles. Vortices last for a duration, or until they have copied a number of Projectiles. Copied Projectiles can be copied by other Vortices. Returning Projectiles cannot be copied.
     types without a model: ObjectDurability
     not simulated: active_skill_fire_tornado_cooldown_ms, projectile_damage_modifiers_apply_to_skill_dot, base_modifiers_to_projectile_count_do_not_apply, tornado_shot_projectile_range
 Bleeding Concoction          used by  0  sets: Bleeding Concoction
@@ -910,7 +910,7 @@ Bloodmoon Crystals           used by  0  sets: Bloodmoon Crystals
 Bloodstalker                 used by  0  sets: Bloodstalker
     Single out your prey and close in for the kill, entering Stealth and creating a Shade. A random nearby enemy is chosen as your Prey, and all other nearby enemies are Deathtouched, reducing their detection range. Killing your Prey heals you and Triggers a bloodsoaked dagger that Chains between Deathtouched enemies. This Skill can be used while using other Skills to interrupt them.
     types without a model: CreatesShades, GrantsStealth
-    not simulated: skill_shade_base_maximum_life, skill_reset_a_cooldown_charge_only_from_empty_on_kill_with_any_skill, bloodstalker_%_maximum_life_recovered_on_marked_kill
+    not simulated: skill_shade_base_maximum_life, skill_reset_a_cooldown_charge_only_from_empty_on_kill_with_any_skill, bloodstalker_%_maximum_life_recovered_on_marked_kill, active_skill_unscalable_area_of_effect_radius
 Bolstered Bulwark            used by  0  sets: Hidden
     
     types without a model: CommandsMinions
@@ -1123,7 +1123,7 @@ Ethereal Knives              used by  0  sets: Standard, Stealth
     unmapped: dual_wielding_distribute_hand_used_for_each_projectiles, inflict_impale_X_times_on_hit, impales_are_spectral
     not simulated: projectile_ballistic_angle_override, projectile_ballistic_gravity_override, active_skill_projectile_count_+%_final_while_dual_wielding, projectile_target_location_forward_variance
 Eviscerate                   used by  0  sets: Eviscerate
-    Consumes your Frenzy Charges to teleport to enemies around you and Strike them. Killing blows Dismember enemies and increase the rest of the Skill use's effectiveness.
+    Consumes your Frenzy Charges to teleport to enemies around you and Strike them. Killing blows Dismember enemies and prolong the Skill use, causing you to teleport and Strike even more times in a larger area.
     types without a model: KillingBlowsSliceEnemies
     unmapped: killing_blows_will_slice_enemies, eviscerate_base_zone_radius, eviscerate_radius_+%_per_kill, eviscerate_radius_+%_per_kill_maximum, skill_kill_zone_damage_+%_final_per_flicker, eviscerate_additional_flickers_from_normal_kills, eviscerate_additional_flickers_from_magic_kills, eviscerate_additional_flickers_from_rare_and_unique_kills, eviscerate_attack_speed_+%_final_while_flickering, slice_delay_ms
     not simulated: cannot_gain_frenzy_charges_during_skill, active_skill_requires_X_frenzy_charges, eviscerate_number_of_flickers_per_frenzy_charges_consumed
@@ -1348,18 +1348,18 @@ Kelari's Malediction         used by  0  sets: Kelari's Malediction
     Harness Kelari's power to passively Consume Corpses in your Presence, causing Corpse Beetle Minions to burst forth. The Beetles passively follow you until Commanded. On your Command, they rush the target and explode.
     types without a model: TargetsDestructibleRareCorpses
 Kinetic Overload             used by  0  sets: Kinetic Overload
-    Raise your Crossbow to Block all incoming Blockable hits. Releasing creates a kinetic blast, dealing Physical damage to enemies in front of you. Deals more damage based on your Heavy Stun Buildup. While your Crossbow is raised Blocking too much damage may Heavy Stun you. 
-    types without a model: NotUsedByDuplicants
+    Raise your Crossbow to Block all incoming Blockable hits. While your Crossbow is raised Blocked Hits build up Heavy Stun on you. Releasing shortly after you Block a Hit creates a kinetic blast, dealing Physical damage to enemies in front of you. Deals more damage based on your Heavy Stun Buildup.
+    types without a model: ActiveBlock, DoesNotBreakStealth, NotUsedByDuplicants
     unmapped: melee_strike_bonus_attack_distance, hazardous_holdout_cone_angle
     not simulated: active_skill_does_not_decay_heavy_stun_during_action, always_light_stun, skill_animation_duration_multiplier_override, raise_shield_base_retaliation_duration_ms, damage_+%_final_per_5%_heavy_stun_threshold_buildup
 Leylines                     used by  0  sets: Leylines
     While active, areas of intense runic energy are revealed to you. Standing over them grants you a powerful damage boost but constantly drains your Runic Ward. Running out of Runic Ward causes the energy to temporarily dissipate.
     unmapped: skill_leylines_ward_degeneration_per_minute, skill_is_infilitrator_stolen_kalguuran_skill, skill_leylines_respawn_time_ms, skill_leylines_density_per_myriad, skill_leylines_reveal_radius
 Liberator's Chariot          used by  0  sets: Charge, Explosion, Banners
-    Build Glory by Attacking enemies. When you have maximum Glory, you may Channel to ride into battle on the Liberator's Chariot, causing significant Stun buildup, pushing through enemies and exploding when crashing into obstacles that cannot be pushed. Provides a Banner Aura while Channelling which is placed when the charge ends. The speed of this Skill is affected by movement speed insteaf of Attack speed.
+    Build Glory by Attacking enemies. When you have maximum Glory, you may Channel to ride into battle on the Liberator's Chariot, causing significant Stun buildup and exploding when crashing into obstacles. Provides a Banner Aura while Channelling which is placed when the charge ends. The speed of this Skill is affected by movement speed instead of Attack speed.
     types without a model: Banner, CanGainGlory
     unmapped: attack_is_melee_override, active_skill_on_start_gain_pushiness_+
-    not simulated: active_block_cannot_be_stunned, shield_charge_extra_distance, shield_charge_acceleration_duration_ms, shield_charge_pushiness_+_while_fully_charged, shield_charge_pushiness_+_while_decelerating, mounted_charge_buff_cultural_banner_cooldown_speed_+%, channel_skill_start_animation_duration_override_ms, active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active, mounted_charge_banner_stun_threshold_+%, mounted_charge_banner_base_movement_velocity_+%, mounted_charge_banner_hit_damage_stun_multiplier_+%
+    not simulated: active_block_cannot_be_stunned, mounted_charge_buff_cultural_banner_cooldown_speed_+%, channel_skill_start_animation_duration_override_ms, shield_charge_extra_distance, active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active, mounted_charge_banner_stun_threshold_+%, mounted_charge_banner_base_movement_velocity_+%, mounted_charge_banner_hit_damage_stun_multiplier_+%
 Lightless Stalker            used by  0  sets: Lightless Stalker
     Summons an immortal Lightless Stalker Minion which puts enemies it Hits under the Watcher's Gaze. Killing those enemies, or Hitting them if Rare or Unique, Triggers Foul Eye to summon a temporary Minions.
     unmapped: phantasmal_eye_spawn_chance_on_hit_%_against_rare_unique, phantasmal_eye_spawn_surpassing_chance_on_kill_%_per_monster_power
@@ -1547,6 +1547,7 @@ Sand Scour                   used by  0  sets: Strike, Sand Disks
     unmapped: crushing_blow, sand_disk_base_number_of_disks_to_create
 Sand of the Dunes            used by  0  sets: Sand of the Dunes
     Barely scraping a living surrounded by the sands of a harsh desert has taught you many tricks. Trigger a Sand Disk when you Heavy Stun a target.
+    types without a model: CreatesSandDisk
     unmapped: sand_disks_do_not_move, sand_disk_base_number_of_disks_to_create
     not simulated: cannot_stun, weaponmaster_trigger_sand_disk_on_heavy_stun_%_chance
 Sandblast                    used by  0  sets: Base, Sand Disk
@@ -1675,7 +1676,7 @@ Spiralling Conspiracy        used by  0  sets: Minion Info
     unmapped: tangmazu_raven_added_to_your_flock_every_x_power_of_enemies_killed
     not simulated: tangmazu_raven_added_to_your_flock_every_x_msec_a_rare_or_unique_enemy_is_in_your_presence
 Spirit of Ngamahu            used by  0  sets: Spirits of Ngamahu
-    Summons a Spirit of Ngamahu when you Hit enemies with Ancestrally Boosted Fire Spells. Spirits of Ngamahu seek out enemies and cast your Ancestral Flame spell.
+    While active, manifest a Spirit of Ngamahu when you or your Meta Minions Hit enemies with Ancestrally Boosted Fire Spells. Spirits of Ngamahu seek out enemies and cast your Ancestral Flame spell.
     unmapped: skill_grants_%_chance_to_summon_ancestral_raging_spirit_on_hit_with_ancestrally_boosted_fire_spell
 Staggering Palm              used by  0  sets: Staggering Palm
     Dash to an enemy and Strike them, instantly Heavily Stunning enemies which are Primed for Stun and performing additional dashing Strikes to other Primed targets in range if your first target was Stunned. Heavy Stunning an enemy with this Skill grants you a Buff that causes your Quarterstaff Attacks to also fire Projectiles for a short duration. Heavy Stunning additional enemies adds to the Buff's duration.
@@ -1726,7 +1727,7 @@ Tear Through Reality         used by  0  sets: Dash, Tear
     types without a model: KillingBlowsSliceEnemies, ReadiedSkill
     unmapped: killing_blows_will_slice_enemies
 Tempest of the Snowy Peaks   used by  0  sets: Tempest of the Snowy Peaks, Tempest of the Snowy Peaks
-    Coat your weapon in frost and hurl it at the target location, enveloping it in an icy Tempest. Projectiles that touch the Tempest are copied and Trigger a burst of ice at the end of their flight. Slamming the Tempest Triggers bursts of ice under nearby enemies. Reusing this Skill recalls your weapon.
+    Coat your weapon in frost and hurl it at the target location, enveloping it in an icy Tempest. Non-Returning Projectiles that touch the Tempest are copied and Trigger a burst of ice at the end of their flight. Slamming the Tempest Triggers bursts of ice under nearby enemies. Reusing this Skill recalls your weapon.
     types without a model: ObjectDurability
     unmapped: cannot_damage_bell_or_anvil, active_skill_use_parent_weapon_type, tempest_of_the_mutewind_base_durability, tempest_of_the_mutewind_durability_consumed_by_slams, mutewind_slam_trigger_delay_ms
     not simulated: tornado_shot_projectile_range
@@ -1817,7 +1818,7 @@ Whirlwind Lance              used by  0  sets: Spear, Whirlwind
     unmapped: sandstorm_swipe_storm_radius_+_per_stage, whirling_slash_knockback_distance_+%_final_per_stage, sandstorm_swipe_storm_damage_+%_final_per_stage, sandstorm_swipe_nova_radius_+
     not simulated: windstorm_gain_all_damage_%_as_corresponding_element_if_empowered
 Whispers of the Damned       used by  0  sets: Whispers of the Damned
-    Whisper a malediction that condemns all who hear it to a shared fate. Chaos damage dealt to one linked target causes every other linked targets to Lose Life equal to a portion the Chaos damage dealt. Also Empowers your subsequent Attacks to deal extra Chaos damage. Does not break Stealth.
+    Whisper a malediction that condemns all who hear it to a shared fate. Chaos damage dealt to one linked target causes every other linked targets to Lose Life equal to a portion the Chaos damage dealt. Also Empowers subsequent Attacks you use or Trigger to deal extra Chaos damage. Does not break Stealth.
     types without a model: DoesNotBreakStealth, EmpowersOtherSkill
     unmapped: dark_whispers_cry_gain_all_damage_%_as_chaos, dark_whispers_cry_damage_shared_per_affected_target_+%_final_min
     not simulated: warcry_minimum_benefit_if_monster_power_present

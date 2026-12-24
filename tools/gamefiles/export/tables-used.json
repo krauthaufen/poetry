@@ -44,6 +44,7 @@
  "PassiveJewelSlots",
  "PassiveSkills",
  "PassiveSkillTrees",
+ "PassiveSkillVariants",
  "Projectiles",
  "ShieldTypes",
  "SkillGems",

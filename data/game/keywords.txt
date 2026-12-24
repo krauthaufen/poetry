@@ -1167,7 +1167,7 @@ Wildwood Wisps grant 30% increased Tribute Gained to Players within 3 metres of 
 Unleash
 Unleash is an effect that allows Spells to accumulate Seals that allows the Spell to reoccur when being cast. There is a limit of 2 Seals per Spell.
 Link Skills
-DNT Link Skills are Skills that allow you to link to your Allies to provide them with Buffs while you are within a certain distance of them.
+Link Skills are Skills that allow you to link to your Allies to provide them with Buffs while you are within a certain distance of them.
 Guard
 Guard is a Buff that provides a buffer against damage from Hits, taking the damage before your Life or Energy Shield until the buff expires or is depleted.
 
@@ -1643,7 +1643,7 @@ Spirit Of The Ox
 Players possessed by the Spirit Of The Ox have 50% reduced Slowing Potency of Debuffs on them, 60% increased Elemental Ailment Threshold and Armour and 8% reduced damage taken.
 Players will also periodically summon a spiritual stampede of Oxen that tramples over enemies.
 Spirit Of The Wolf
-Players possessed by the Spirit Of The Wolf have 10% increased Skill Speed, 5% increased Movement Speed and Break Armour equal to 10% of Hit Damage dealt.
+Players possessed by the Spirit Of The Wolf have 10% increased Skill Speed, 5% increased Movement Speed and Break Armour equal to 3% of Hit Damage dealt.
 Players will also periodically summon a spiritual Wolf which uses a Maiming dash attack.
 Spirit Of The Stag
 Players possessed by the Spirit Of The Stag have +3% to all Maximum Elemental Resistances, 10% increased Skill Speed, 5% increased Movement Speed and Gain 20% of Damage as Extra Lightning Damage.
@@ -1652,7 +1652,7 @@ Spirit Of The Cat
 Players possessed by the Spirit Of The Cat have 60% increased Evasion Rating, 30% increased Critical Hit chance, 10% increased Skill Speed and 5% increased Movement Speed.
 Players will also periodically summon a ravaging flurry of spiritual Cats.
 Spirit Of The Fox
-DNT Players possessed by the Spirit Of The Fox automatically crit once every 10 seconds, have a 20% chance to avoid projectiles.
+DNT-UNUSED Players possessed by the Spirit Of The Fox automatically crit once every 10 seconds, have a 20% chance to avoid projectiles.
 Players will also periodically summon an evasion Fox that Dashes towards enemies, Dazing them.
 Possessed
 Players possessed by Spirits of the Azmeri gain powerful buffs depending on what Spirit Animal has possessed them. Spiritual beasts will occasionally be summoned to aid the player. Players can only be possessed by one Spirit at a time.
@@ -2263,7 +2263,9 @@ Each Mirror offers a rare item of one of the following base types:
 • Penumbra Amulet
 • Tenebrous Amulet
 Ready Stance
-Some Sword Skills can be held down to enter a Channelled Ready Stance after the Skill ends. Many Sword Skills have more powerful effects if used while in Ready Stance. The Skill that places you in Ready Stance may also be able to place you in Blood Stance or Sand Stance, which grant even more powerful effects to specific Skills. These stances otherwise function identically to, and count as, Ready Stance.
+Some Sword Skills can be held down to enter a Channelled Ready Stance after the Skill ends. Many Sword Skills have more powerful effects if used while in Ready Stance. Skills may also be able to place you in Blood or Sand Stance, from which specific Skills gain additional benefits. These stances otherwise function identically to, and count as, Ready Stance.
+
+A Skill which could benefit from Blood or Sand Stance will only benefit from a single stance unless Dual Wielding. If multiple stances could be chosen when not Dual Wielding, Weapon Set 1 will prioritise Blood, and Weapon Set 2 will prioritise Sand.
 
 Using a Skill normally breaks you out of Ready Stance, but Warcries and Marks maintain Ready Stance when used.
 
@@ -2852,7 +2854,7 @@ Abyssal Fissures are a group of areas which contain Abysses.
 
 These Abysses are always of a single faction, with the final area leading to that faction's boss. Abyssal monsters become stronger and more frequent further along the Fissure.
 Triggering Matching Skills
-DNT Some support gems that provide a Triggered skill for the supported skill to Trigger provide two versions of that skill, one which is an Attack, marked with (A), and one which is a Spell, marked with (S).
+Some support gems that provide a Triggered skill for the supported skill to Trigger provide two versions of that skill, one which is an Attack, marked with (), and one which is a Spell, marked with ).
 
 Triggering the Matching version of that skill means that if the supported skill causing it to Trigger is an Attack, it will Trigger the Attack version of the triggered skill, and if it is a Spell, it will Trigger the Spell version.
 If the supported skill is neither an Attack nor a Spell, then it will Trigger the Attack version of the Triggered skill if you have a Martial Weapon equipped, or the Spell version if you do not.
@@ -3019,7 +3021,7 @@ Tribute of Beidat is a stacking Buff that grants:
 All Spell Damage can Pin
 Spells remove a stack when Cast to Gain 2% of Damage as Extra Physical Damage against Pinned Enemies per stack
 Charged Sparks
-DNT Charged Sparks is a Buff that causes Spells to Trigger Sparks on use.
+DNT-UNUSED-DELETEME Charged Sparks is a Buff that causes Spells to Trigger Sparks on use.
 
 Maximum 3 stacks.
 Flame Training
@@ -3144,7 +3146,7 @@ Modifiers which add a percentage of maximum Energy Shield to your Stun or Ailmen
 Spectral Shade
 Spectral Shades have 100% of Physical damage converted to Chaos damage.
 Festering Wounds
-Poison has 2% more Effect on targets per Festering Wound they have. Targets can have up to 20 Festering Wounds, each of which lasts for 4 seconds by default.
+Poison has 2% more Effect on targets per Festering Wound they have. Targets can have up to 20 Festering Wounds, each of which lasts for 8 seconds by default.
 Pinnacle of Power
 Citadel Bosses that have reached their Pinnacle of Power have double Effectiveness, drop double Crisis Fragments and drop an additional Lineage Support.
 Fragments of Precursor Power
@@ -3202,3 +3204,13 @@ Deals 50% less Damage to Troops Resistant to Lightning
 Cold Damage
 Deals 100% more Damage to Troops Vulnerable to Cold.
 Deals 50% less Damage to Troops Resistant to Cold
+Supply Chest
+Supply Chests grant you Supplies.
+Supplies
+Supplies are used to run Missions and upgrade The Last Bastion.
+Eviscerate Additional Strikes
+Killing Blows with Eviscerate grant additional Strikes for that use of the Skill based on their Rarity.
+
+Normal monsters grant 1 additional Strike.
+Magic monsters grant 2 additional Strikes.
+Rare and Unique monsters grant 3 additional Strikes.

@@ -75,6 +75,11 @@ for key, n in src["nodes"].items():
     # a passive that is a choice says what can be chosen (what the choices add to its own lines);
     # a quest's says how it is earned
     if n.get("quest") and not node["stats"]: node["stats"] = [n["quest"]]
+    # a choice whose options are passives of their own beside it: it names them
+    if not node["stats"] and n.get("isMultipleChoice"):
+        among = [src["nodes"].get(str(c["id"])) for c in n.get("connections", [])] + [m for m in src["nodes"].values() if any(c["id"] == i for c in m.get("connections", []))]
+        among = [m for m in among if m and m.get("isMultipleChoiceOption")]
+        if among: node["stats"] = ["One of:"] + [m["name"] + ": " + "; ".join(m.get("stats", [])) for m in among]
     if n.get("variants"):
         own = set(node["stats"])
         lines = list(node["stats"]) + ["One of:"]

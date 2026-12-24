@@ -175,8 +175,8 @@ module Tables =
             "LineageSupportGemGoldPrice", 9091.0
             "DivinityInherentRegenPercentPerMinute", 800.0
             "OpenWeaknessHealthPercentage", 45.0
-            "ExpeditionMonsterModRuneOpulentMoreIIROfRuneMods", 400.0
-            "ExpeditionMonsterModRuneOpulentPowerMoreIIROfRuneMods", 400.0
+            "ExpeditionMonsterModRuneOpulentMoreIIROfRuneMods", 100.0
+            "ExpeditionMonsterModRuneOpulentPowerMoreIIROfRuneMods", 100.0
             "KnockbackMomentumSizeFactorNumerator", 22.0
             "KnockbackMomentumSizeFactorDenominator", 14.0
             "RupturedBleedingDurationMS", 99.0
@@ -291,6 +291,7 @@ module Tables =
             "OvergrownMeleeTotemsAdditionalBranchingFissures", 1.0
             "SlamsDestroyCorpsesBloodGroundRadius", 15.0
             "SlamsDestroyCorpsesBloodGroundBaseDurationMs", 4000.0
+            "ConquerorsCommanderStationingSupplyCost", 20000.0
         ]
 
     /// Metadata/Monsters/Monster.ot
