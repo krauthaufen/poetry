@@ -1,4 +1,4 @@
-681 skills: 152 with nothing unread, 529 with something the engine does not read
+681 skills: 151 with nothing unread, 530 with something the engine does not read
 
 == to do (most used in the corpus first)
 Blasphemy                    used by 44  sets: Buff
@@ -181,6 +181,9 @@ Detonate Dead                used by  6  sets: Detonate Dead
     Cause a Corpse to violently explode, damaging surrounding enemies.
     unmapped: spread_contagion_base_radius_when_using_corpse, explosion_delay_ms
     not simulated: corpse_explosion_monster_life_permillage_physical
+Herald of Plague             used by  6  sets: Herald of Plague
+    While active, killing a Poisoned enemy spreads its Poison to other nearby enemies, and has a chance to also Hinder them.
+    unmapped: skill_spreads_each_poison_X_times_across_available_targets_when_spreading_poisons
 Ice Nova                     used by  6  sets: Ice Nova, Hidden, Cold-Infused
     Conjure a wave of ice in all directions, Knocking Back enemies based on how close they are to you. Casting Ice Nova targeting near a Frostbolt Projectile will cause it to originate from the Frostbolt instead of you. Consumes a Cold Infusion if possible to leave a patch of Chilled Ground.
     types without a model: ConsumesInfusion, CreatesGroundEffect
@@ -455,9 +458,9 @@ Chaos Bolt                   used by  2  sets: Chaos Bolt
     unmapped: apply_x_wither_on_hit
     not simulated: active_skill_withered_base_duration_ms
 Contagion                    used by  2  sets: Contagion
-    Afflict a single enemy with a Debuff that deals Chaos damage over time. If the enemy dies while affected by Contagion, it spreads itself, Curses, and other Chaos damage over time Debuffs on the target to nearby enemies. Each Poison Spread this way is spread to one target in range, other spread Debuffs are spread to all targets. Reanimating or detonating a corpse affected by Contagion will cause the Minion or explosion to spread Contagion on hit.
+    Afflict a single enemy with a Debuff that deals Chaos damage over time. If the enemy dies while affected by Contagion, it spreads itself, Curses, and other Chaos damage over time Debuffs on the target to nearby enemies. Each Poison Spread this way is Spread to a fixed number of targets in range, whereas other Debuffs are Spread to all targets. Reanimating or detonating a corpse affected by Contagion will cause the Minion or explosion to apply Contagion on Hit.
     types without a model: AppliesDecay, DegenOnlySpellDamage
-    unmapped: base_decay_to_inflict_per_minute, inflict_decay_as_dot_child_buff
+    unmapped: base_decay_to_inflict_per_minute, skill_spreads_each_poison_X_times_across_available_targets_when_spreading_poisons, inflict_decay_as_dot_child_buff
 Dark Effigy                  used by  2  sets: Dark Effigy
     Raise a Totem that bombards enemies afflicted by Chaos damage over time Debuffs.
     not simulated: base_totem_range
@@ -808,7 +811,7 @@ Arcane Parry                 used by  0  sets: Buff
 Arctic Cyclone               used by  0  sets: Arctic Cyclone, Sand-Enhanced, Blood-Enhanced
     Channel to spin rapidly, damaging targets around you and moving forward. Overlapping an Elemental Ground Surface takes on that Element, applying the Elemental Ground Surface's Debuff to enemies Hit. Using this Skill from Blood or Sand Stances causes blood waves or sand disks to fly out for the first few seconds of Channelling.
     types without a model: ConsumesCoating, CreatesSandDisk, InteractsWithElementalGround, ReadiedSkill, RequiresBothHands
-    unmapped: added_attack_time_applies_to_channel_loop_as_well, sand_disk_base_number_of_disks_to_create, cold_damage_can_inflict_bleeding, blood_dash_slash_cone_angle, blood_slash_number_of_waves
+    unmapped: sand_disk_base_number_of_disks_to_create, cold_damage_can_inflict_bleeding, blood_dash_slash_cone_angle, blood_slash_number_of_waves
     not simulated: cyclone_empower_duration_ms
 Arctic Howl                  used by  0  sets: Arctic Howl
     Shapeshift into a Werewolf and let out an icy howl that damages enemies and Freezes Primed enemies. If an enemy is Frozen or a Frozen enemy is Hit, this Skill Empowers your attacks with added Cold damage, causes Empowered Slams to create Chilled Ground, and grants your Allies added Cold damage. This Skill's cooldown can be bypassed by expending an Endurance Charge.
@@ -867,7 +870,7 @@ Blazing Glare                used by  0  sets: Blazing Glare
     When Hit, release a Nova of fiery vengeance, dealing Spell Fire Damage and Blinding enemies Hit.
     unmapped: cast_when_hit_%
 Blazing Vortex               used by  0  sets: Impact, Tornado
-    Fire a skyward shot that whips up a fiery Vortex where it lands, dealing Fire damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Vortex are sucked into it, causing the Vortex to spit out a ring of copied Projectiles. Vortices last for a duration, or until they have copied a number of Projectiles. Copied Projectiles can be copied by other Vortices. Returning Projectiles cannot be copied.
+    Fire a skyward shot that whips up a fiery Vortex where it lands, dealing Fire damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Vortex are sucked into it, causing the Vortex to spit out a ring of copied Projectiles. Vortices last for a duration, or until they have copied a number of Projectiles. Copied Projectiles can be copied by other Vortices. Returning Projectile|Projectiles] cannot be copied.
     types without a model: ObjectDurability
     not simulated: active_skill_fire_tornado_cooldown_ms, projectile_damage_modifiers_apply_to_skill_dot, base_modifiers_to_projectile_count_do_not_apply, tornado_shot_projectile_range
 Bleeding Concoction          used by  0  sets: Bleeding Concoction
@@ -969,14 +972,14 @@ Cluster Trap                 used by  0  sets: Throw
     Throw a Trap that fires a mass of small bomb Projectiles when Triggered. The bombs explode after a delay, or when Detonated. Both the Trap and the bombs Impale enemies with shrapnel when they explode.
     types without a model: Hazard, ThrowsTrap
 Cobra Lash                   used by  0  sets: Cobra Lash
-    Throw a serpentine Projectile that Chains when used from Stealth and feeds on Poison. If the Projectile Hits a Poisoned target, it replaces their regular Poison with Necrotic Poison based off Cobra Lash's damage.
-    unmapped: number_of_additional_chains_when_ambushing, poisons_you_inflict_can_stack_infintely
+    Throw a serpentine Projectile that feeds on Poison. If the Projectile Hits a Poisoned target, it Chains between targets, and Spreads that target's non-Necrotic Poison to each subsequent target Hit.
+    unmapped: number_of_additional_chains_to_add_after_hitting_the_first_poisoned_target
     not simulated: projectiles_can_chain_off_to_a_random_direction
 Companion: {0}               used by  0  sets: Minion Info
     Summon a Reviving Beast Companion to aid you in combat.
     unmapped: skill_desired_initial_amount
 Concussive Trap              used by  0  sets: Throw
-    Throw a Trap that emits a forceful blast wave when Triggered, causing significant Heavy Stun buildup. Frozen targets Hit have their icy coating shattered into an explosion, Ignited targets release a cone of embers that Spread the Ignite as Ignited Ground, and any gas clouds in the area are expanded.
+    Throw a Trap that emits a forceful blast wave when Triggered, causing significant Heavy Stun buildup. Frozen targets Hit have their icy coating shattered into an explosion, Ignited targets release Projectiles that explode and Spread the Ignite as Ignited Ground on impact, and any gas clouds in the area are expanded.
     types without a model: Hazard, ThrowsTrap
 Conductive Runes             used by  0  sets: Conductive Runes, Explosion
     Spend Runic Ward to create a number of Hazardous Runes in a cone in front of you, which arm after a time. After arming, these Runes will activate when enemies step on them, exploding to deal Attack damage that is not based on your Weapon's damage and apply Electrocution buildup.
@@ -987,11 +990,11 @@ Conduit                      used by  0  sets: Beam
     Releases a Lightning beam at a nearby enemy when a Trap is Triggered. The beam Chains to other nearby enemies.
     unmapped: skill_is_triggered_after_trap_from_same_weapon_set
 Conduit of the Stormy Seas   used by  0  sets: Conduit of the Stormy Seas, Conduit of the Stormy Seas
-    Charge your weapon and hurl it at the target location, creating an electrified Conduit. Striking the Conduit Triggers Living Conduits to emerge and fire lightning bolts at enemies. Projectiles that pass through the Conduit cause it to Trigger deadly Brinerot Arcs. Reusing this Skill recalls your weapon.
+    Charge your weapon and hurl it at the target location, creating an electrified Conduit. Striking the Conduit Triggers Living Conduits to emerge and fire lightning bolts at enemies. Arrows, thrown Spears, and Crossbow bolts that pass through the Conduit cause it to Trigger deadly Brinerot Arcs. Reusing this Skill recalls your weapon.
     types without a model: ObjectDurability
     unmapped: active_skill_use_parent_weapon_type, brinerot_conduit_maximum_durability
 Contingency Plan             used by  0  sets: Contingency Plan
-    Dip into your emergency reserves, gaining a temporary Buff that lets you throw more Traps. Each Trap thrown spends a Cooldown use.
+    Dip into your emergency reserves, gaining a temporary Buff that lets you throw more Traps.
     types without a model: DoesNotBreakStealth
     unmapped: contingency_plan_additional_traps_to_attempt_to_throw, contingency_plan_additional_max_number_of_active_traps
     not simulated: contingency_plan_trap_cooldown_speed_granted_+%
@@ -1020,7 +1023,7 @@ Curtain Call                 used by  0  sets: Curtain Call
 Cyclone                      used by  0  sets: Cyclone, Sand-Enhanced, Blood-Enhanced
     Channel to spin rapidly, damaging targets around you and moving forward. Overlapping an Elemental Ground Surface takes on that Element, applying the Elemental Ground Surface's Debuff to enemies Hit. Using this Skill from Blood or Sand Stances causes blood waves or sand disks to fly out for the first few seconds of Channelling, and spinning over Blood Ground causes it to become Blood-Enhanced.
     types without a model: ConsumesCoating, CreatesSandDisk, InteractsWithElementalGround, ReadiedSkill, RequiresBothHands
-    unmapped: channel_end_ignores_dual_wielding_attack_speed_modifiers, sand_disk_base_number_of_disks_to_create, blood_dash_slash_cone_angle, blood_slash_number_of_waves
+    unmapped: sand_disk_base_number_of_disks_to_create, blood_dash_slash_cone_angle, blood_slash_number_of_waves
     not simulated: cyclone_empower_duration_ms
 Dancing Mirages              used by  0  sets: Dancing Mirages
     While active, passively leaves sand mirages of your recent past. Cast the Spell to return to the oldest mirage, teleporting to that location and granting Tailwind.
@@ -1043,7 +1046,7 @@ Demon Magus                  used by  0  sets: Summon Demon Magus
     unmapped: parent_pays_for_me
     not simulated: squish_dynamic_minion_effects_levels_if_level_insufficient, damage_+%_final_per_skill_socketed_into_minion_gem
 Detonate                     used by  0  sets: Detonate
-    Trigger all of your placed Traps, causing them to detonate in the order in which you placed them. If you use this Skill from Stealth, all of the detonations count as Ambushing, and gain damage from your Darkness. 
+    Trigger your placed Traps within a large area, causing them to detonate in the order in which you placed them. If you use this Skill from Stealth, all of the detonations count as Ambushing, and this Skill spends your Darkness to grant its damage bonus to the Traps. 
     unmapped: base_skill_can_ambush
 Detonate Living              used by  0  sets: Detonate Living, Explosion
     Spend Runic Ward to cause a destabilising Hit against an enemy under the Culling Strike Threshold, making them violently explode. Highlights enemies under the Culling Strike Threshold.
@@ -1097,7 +1100,7 @@ Elemental Surge              used by  0  sets: Cold Surge, Fire Surge, Lightning
     unmapped: maximum_number_of_instilling_stacks
     not simulated: cannot_consume_power_frenzy_endurance_charges, chance_to_be_triggered_by_amazon_infusion_%
 Empower Medallion            used by  0  sets: Empower Medallion
-    Draw out latent power from your amulet for a short time, granting you a Buff that increases the bonuses gained from your equipped Amulet. Channelling gains stages, making the Buff more powerful and refreshing it's duration.
+    Draw out latent power from your amulet for a short time, granting you a Buff that increases the bonuses gained from your equipped Amulet. Channelling gains stages, making the Buff more powerful and refreshing its duration.
     not simulated: empowered_medallion_amulet_effect_of_bonuses_+%
 Enduring Legacy              used by  0  sets: Buff
     Applies the Auras of socketed Banner Skills around you, affecting you and nearby allies constantly without placing the Banners.
@@ -1109,6 +1112,7 @@ Engage                       used by  0  sets: Engage, Explosion
     not simulated: consume_parry_debuff_on_hit_to_gain_X_frenzy_charges
 Engulf in Darkness           used by  0  sets: Grasp of Darkness
     Inflicts the Engulfed in Darkness Debuff. Targets that are Engulfed in Darkness also explode if they are killed or Immobilised, or if the Debuff is Consumed. The explosion deals Attack damage, and leaves behind a Remnant that grants 3 Darkness when collected.
+    types without a model: DoesNotBreakStealth
     unmapped: engulfed_in_darkness_triggered_on_hit_with_chaos_skill
 Eternal March                used by  0  sets: Eternal March
     Spend Runic Ward to instantly Revive your Minions. Prioritises the most powerful minions first.
@@ -1301,7 +1305,7 @@ Incendiary Shot              used by  0  sets: Ammunition
     Load your Crossbow with flaming bolts that fragment in flight, damaging and Igniting enemies on hit and in a small cone behind their final target. These fragments can Merge.
     types without a model: Merging
 Incinerate                   used by  0  sets: Incinerate, Ignited Ground
-    Gain fuel by spending Mana on any Skill, then use the accumulated fuel to conjure a torrent of Fire from your hand, Igniting enemies in front of you. The flames grow stronger the longer you Channel. Consumes a Fire Infusion if possible to also create Ignited Ground. Cannot gain fuel while using this skill.
+    Gain fuel by spending Mana on any Skill, then use the accumulated fuel to conjure a torrent of Fire from your hand, Igniting enemies in front of you. Consumes a Fire Infusion if possible to also create Ignited Ground. Cannot gain fuel while using this skill.
     types without a model: ConsumesInfusion, CreatesGroundEffect
     unmapped: active_skill_compounding_ignites, active_skill_cone_angle, incinerate_damage_+%_final_per_stage, incinerate_minimum_fuel_to_use, incinerate_maximum_fuel
     not simulated: incinerate_fuel_gain_per_mana_spent
@@ -1463,9 +1467,9 @@ Pyromantic Pact              used by  0  sets: Pyromantic Pact
     Causes your Non-Channelling Spells to cost additional mana based on your maximum Mana and deal extra Fire damage based on your current Mana, both doubled while you have High Mana.
     not simulated: pyromantic_pact_max_mana_permyriad_to_add_to_non_channelled_spell_mana_cost, skill_tracks_mana_in_chunks_of_100, skill_tracks_high_mana, pyromantic_pact_all_damage_%_to_gain_as_fire_to_grant_to_non_channelling_spells_per_100_current_mana
 Queen's Procession           used by  0  sets: Queen's Procession
-    While active, Sprinting turns you into a locust swarm which deals Physical Attack damage, which is not based on your Weapon's damage, in an area around you. You take damage and gain Heavy Stun buildup if this Hits any targets, but damage you take from other sources while sprinting will not apply Heavy Stun or interrupt your sprinting.
+    While active, Sprinting turns you into a locust swarm which deals Impaling Attack damage in an area around you. You take damage and gain Heavy Stun buildup if this Hits any targets, but damage you take from other sources while sprinting will not apply Heavy Stun or interrupt your sprinting.
     types without a model: DodgeReplacement
-    unmapped: locust_dash_additional_travel_distance, maximum_locust_stacks
+    unmapped: locust_dash_additional_travel_distance, maximum_locust_stacks, inflict_impale_X_times_on_hit
     not simulated: active_skill_minimum_physical_self_damage_to_take, active_skill_maximum_physical_self_damage_to_take, player_is_not_inherently_immune_to_heavy_stun, self_hits_apply_heavy_stun, locust_sprint_turn_rate
 Radiance                     used by  0  sets: Radiance
     Emit radiant light from your helmet, Igniting enemies in an Area around you based on your Light Radius.
@@ -1511,7 +1515,7 @@ Rending Dash                 used by  0  sets: Base
     not simulated: sword_dash_%_consumed_blood_loss_to_deal_as_life_loss, sword_dash_blood_loss_percent_of_max_life_consumed_to_apply_1_sec_life_loss
 Requiem                      used by  0  sets: Compose Requiem
     Your weapon passively accumulates anguish from the tormented souls within. When fully charged, use this skill to compose the Requiem, transforming your Crossbow shot into a torrent of anguish for a short, fixed amount of time. Does not use Ammunition.
-    unmapped: crossbow_ammo_skill_does_not_transition
+    unmapped: crossbow_ammo_skill_does_not_transition, crossbow_ammo_is_temporary
 Rolling Magma                used by  0  sets: Rolling Magma
     Shapeshift into a Wyvern and lob a ball of magma that deals area damage as it hits the ground. The skill Chains, bouncing forward to deal damage multiple times. Impacts on Molten Fissures or Volcanos will activate them as though they were Slammed.
     unmapped: magma_orb_base_bounce_range, magma_orb_impact_distance_%, magma_orb_target_distance_absolute_minimum, magma_orb_target_distance_absolute_maximum, extra_distance_from_target_when_feral_invocated
@@ -1622,11 +1626,11 @@ Shroud                       used by  0  sets: Shroud
     not simulated: skill_shade_base_maximum_life, skill_cannot_reset_cooldown_charges_when_above_X_level, skill_reset_a_cooldown_charge_only_from_empty_on_kill_with_any_skill
 Siege of Sands               used by  0  sets: Siege of Sands
     Channel to gather ancient sand within your Sword before dashing through an enemy or target location, dealing damage as you travel. After arriving, for each stage reached, a Sand Mirage appears and uses the Sand Dash skill to slash through your target. Wind Blades on enemies Hit activate immediately and deal higher damage.
-    unmapped: killing_blows_will_slice_enemies, sandstorm_waltz_attack_speed_+%_final_per_stage, active_skill_consume_wind_blade_with_magnitude_+%_final_on_hit, sandstorm_waltz_stage_gain_delay_ms
+    unmapped: killing_blows_will_slice_enemies, sandstorm_waltz_attack_speed_+%_final_per_stage, active_skill_consume_wind_blade_with_magnitude_+%_final_on_hit, sandstorm_waltz_stage_gain_delay_ms, base_maximum_channel_time_ms
     not simulated: channel_start_duration_as_%_of_use_time
 Siege of Time                used by  0  sets: Siege of Time
     If you have collected enough Time-Infused Sand, using this skill first consumes it to Trigger Halt the Flow, freezing time for enemies around you. Then Channel to gather ancient sand within your Sword before dashing through an enemy or target location, dealing damage as you travel. After arriving, for each stage reached, a Sand Mirage appears and uses the Sand Dash skill to slash through your target. Wind Blades on enemies Hit activate immediately and deal higher damage. 
-    unmapped: killing_blows_will_slice_enemies, sandstorm_waltz_attack_speed_+%_final_per_stage, active_skill_consume_wind_blade_with_magnitude_+%_final_on_hit, sandstorm_waltz_stage_gain_delay_ms, consume_x_time_infused_sand_to_trigger_sand_siege_time_freeze_on_use, damage_+%_final_if_this_skill_consumed_time_infused_sand
+    unmapped: killing_blows_will_slice_enemies, sandstorm_waltz_attack_speed_+%_final_per_stage, active_skill_consume_wind_blade_with_magnitude_+%_final_on_hit, sandstorm_waltz_stage_gain_delay_ms, consume_x_time_infused_sand_to_trigger_sand_siege_time_freeze_on_use, damage_+%_final_if_this_skill_consumed_time_infused_sand, base_maximum_channel_time_ms
     not simulated: channel_start_duration_as_%_of_use_time
 Siren's Scales               used by  0  sets: Siren's Scales
     While active, constantly drains your mana to harness the scales of Diamora, reducing the amount of Physical and Cold Hit Damage taken.
@@ -1727,7 +1731,7 @@ Tear Through Reality         used by  0  sets: Dash, Tear
     types without a model: KillingBlowsSliceEnemies, ReadiedSkill
     unmapped: killing_blows_will_slice_enemies
 Tempest of the Snowy Peaks   used by  0  sets: Tempest of the Snowy Peaks, Tempest of the Snowy Peaks
-    Coat your weapon in frost and hurl it at the target location, enveloping it in an icy Tempest. Non-Returning Projectiles that touch the Tempest are copied and Trigger a burst of ice at the end of their flight. Slamming the Tempest Triggers bursts of ice under nearby enemies. Reusing this Skill recalls your weapon.
+    Coat your weapon in frost and hurl it at the target location, enveloping it in an icy Tempest. Arrows, thrown Spears, and Crossbow bolts that touch the Tempest are copied and Trigger a burst of ice at the end of their flight. Slamming the Tempest Triggers bursts of ice under nearby enemies. Reusing this Skill recalls your weapon. Returning Projectiles cannot be copied.
     types without a model: ObjectDurability
     unmapped: cannot_damage_bell_or_anvil, active_skill_use_parent_weapon_type, tempest_of_the_mutewind_base_durability, tempest_of_the_mutewind_durability_consumed_by_slams, mutewind_slam_trigger_delay_ms
     not simulated: tornado_shot_projectile_range
@@ -2001,4 +2005,4 @@ Worldcutter                  used by  0  sets: Strike, Blood-Enhanced, Sand-Enha
     not simulated: active_skill_requires_X_frenzy_charges, viridis_wrath_X_fissures_per_frenzy_charge_consumed
 
 == nothing unread
-Abyssal Pact, Archmage, Arctic Armour, Armour Breaker, Armour Piercing Rounds, Axe Slash, Azmerian Wolf, Berserk, Bind Spectre, Blade of Night, Blessing of Lunaris, Bow Shot, Cast on Block, Cast on Charm Use, Cast on Critical, Cast on Death, Cast on Dodge, Cast on Elemental Ailment, Cast on Freeze, Cast on Ignite, Cast on Melee Kill, Cast on Melee Stun, Cast on Minion Death, Cast on Shock, Cast when Damage Taken, Cast when Stunned, Charge Regulation, Chargedflame, Claw Stab, Combat Frenzy, Coming Soon, Conductivity, Convalescence, Crossbow Shot, Curse on Block, Dagger Stab, Detonate Minion, Dreamer's Path, Elemental Conflux, Elemental Invocation, Enervating Nova, Eternal Rage, Explosive Shot, Explosive Transmutation, Falling Thunder, Fire Spell on Hit, Flail Strike, Flammability, Flicker Strike, Freezing Shards, Frostbolt, Frostflame, Galvanic Rounds, Ghost Dance, Glacial Bolt, Hand of Chayula, Herald of Ice, Herald of Plague, Herald of Thunder, His Grave Command, Hypothermia, Ice Strike, Inevitable Agony, Iron Ward, Life Remnants, Lightning Bolt, Lingering Illusion, Lunar Assault, Mace Strike, Magnetic Salvo, Mana Remnants, Manifest Weapon, Maul, Mirage Deadeye, Molten Shower, Mountain's Wake, Plasma Blast, Playtest Attack, Playtest Slam, Playtest Spell, Poisonburst Arrow, Power Siphon, Powered by Verisium, Primal Avatar, Projected Mirage, Punch, Quarterstaff Strike, Rake, Rapid Shot, Ravenous Swarm, Reaper's Invocation, Removed Skill, Rhoa Mount, Sacrifice, Scapegoat, Scavenged Plating, Shadow Illusion, Shard Scavenger, Siege Cascade, Sigil of Power, Siphon Elements, Siphoning Strike, Solar Orb, Spear Stab, Spear Throw, Spellslinger, Spinning Inferno, Spirits of Solerai, Stormblast Bolts, Stormcaller Arrow, Tame Beast, Tempest Flurry, Thundergod's Wrath, Time Snap, Time of Need, Trinity, Untether, Virtuous Barrier, Void Illusion, Wardbound Minions, Whirling Assault, Wild Protector, Wind Blast, Wind Dancer, [DNT-UNUSED] Arcane Archery, [DNT-UNUSED] Axe Chop, [DNT-UNUSED] Axe Execute, [DNT-UNUSED] Axe Heavy Cleave, [DNT-UNUSED] Axe Leaping Chop, [DNT-UNUSED] Axe Raised Chop, [DNT-UNUSED] Axe Slash, [DNT-UNUSED] Axe Whirling Slash, [DNT-UNUSED] Blade Dance, [DNT-UNUSED] Detonation, [DNT-UNUSED] Evasive Strike, [DNT-UNUSED] Flame Slice, [DNT-UNUSED] Hyper Slash, [DNT-UNUSED] Leaping Axe Catch, [DNT-UNUSED] Meta Ranged Attack on Freeze, [DNT-UNUSED] Meta Ranged Attack on Ignite, [DNT-UNUSED] Meta Ranged Attack on Shock, [DNT-UNUSED] MistRavenCompanionSwoop, [DNT-UNUSED] Shadow Ambush, [DNT-UNUSED] Spinning Flail, [DNT-UNUSED] Spinning Throw, [DNT-UNUSED] Sword Leap Slash, [DNT-UNUSED] Sword Lunge, [DNT-UNUSED] Whip, [DNT] Execute, [DNT] SummonBloodboundCleric, [DNT] SummonBloodboundFodder, [DNT] SummonBloodboundTank
+Abyssal Pact, Archmage, Arctic Armour, Armour Breaker, Armour Piercing Rounds, Axe Slash, Azmerian Wolf, Berserk, Bind Spectre, Blade of Night, Blessing of Lunaris, Bow Shot, Cast on Block, Cast on Charm Use, Cast on Critical, Cast on Death, Cast on Dodge, Cast on Elemental Ailment, Cast on Freeze, Cast on Ignite, Cast on Melee Kill, Cast on Melee Stun, Cast on Minion Death, Cast on Shock, Cast when Damage Taken, Cast when Stunned, Charge Regulation, Chargedflame, Claw Stab, Combat Frenzy, Coming Soon, Conductivity, Convalescence, Crossbow Shot, Curse on Block, Dagger Stab, Detonate Minion, Dreamer's Path, Elemental Conflux, Elemental Invocation, Enervating Nova, Eternal Rage, Explosive Shot, Explosive Transmutation, Falling Thunder, Fire Spell on Hit, Flail Strike, Flammability, Flicker Strike, Freezing Shards, Frostbolt, Frostflame, Galvanic Rounds, Ghost Dance, Glacial Bolt, Hand of Chayula, Herald of Ice, Herald of Thunder, His Grave Command, Hypothermia, Ice Strike, Inevitable Agony, Iron Ward, Life Remnants, Lightning Bolt, Lingering Illusion, Lunar Assault, Mace Strike, Magnetic Salvo, Mana Remnants, Manifest Weapon, Maul, Mirage Deadeye, Molten Shower, Mountain's Wake, Plasma Blast, Playtest Attack, Playtest Slam, Playtest Spell, Poisonburst Arrow, Power Siphon, Powered by Verisium, Primal Avatar, Projected Mirage, Punch, Quarterstaff Strike, Rake, Rapid Shot, Ravenous Swarm, Reaper's Invocation, Removed Skill, Rhoa Mount, Sacrifice, Scapegoat, Scavenged Plating, Shadow Illusion, Shard Scavenger, Siege Cascade, Sigil of Power, Siphon Elements, Siphoning Strike, Solar Orb, Spear Stab, Spear Throw, Spellslinger, Spinning Inferno, Spirits of Solerai, Stormblast Bolts, Stormcaller Arrow, Tame Beast, Tempest Flurry, Thundergod's Wrath, Time Snap, Time of Need, Trinity, Untether, Virtuous Barrier, Void Illusion, Wardbound Minions, Whirling Assault, Wild Protector, Wind Blast, Wind Dancer, [DNT-UNUSED] Arcane Archery, [DNT-UNUSED] Axe Chop, [DNT-UNUSED] Axe Execute, [DNT-UNUSED] Axe Heavy Cleave, [DNT-UNUSED] Axe Leaping Chop, [DNT-UNUSED] Axe Raised Chop, [DNT-UNUSED] Axe Slash, [DNT-UNUSED] Axe Whirling Slash, [DNT-UNUSED] Blade Dance, [DNT-UNUSED] Detonation, [DNT-UNUSED] Evasive Strike, [DNT-UNUSED] Flame Slice, [DNT-UNUSED] Hyper Slash, [DNT-UNUSED] Leaping Axe Catch, [DNT-UNUSED] Meta Ranged Attack on Freeze, [DNT-UNUSED] Meta Ranged Attack on Ignite, [DNT-UNUSED] Meta Ranged Attack on Shock, [DNT-UNUSED] MistRavenCompanionSwoop, [DNT-UNUSED] Shadow Ambush, [DNT-UNUSED] Spinning Flail, [DNT-UNUSED] Spinning Throw, [DNT-UNUSED] Sword Leap Slash, [DNT-UNUSED] Sword Lunge, [DNT-UNUSED] Whip, [DNT] Execute, [DNT] SummonBloodboundCleric, [DNT] SummonBloodboundFodder, [DNT] SummonBloodboundTank

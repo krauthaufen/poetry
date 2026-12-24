@@ -208,7 +208,7 @@ module Tables =
             "TrapBaseArmingTimeMs", 400.0
             "TrapBaseExpirationDurationMs", 0.0
             "TrapBaseDetectionRadius", 16.0
-            "TrapBaseLimit", 5.0
+            "TrapBaseLimit", 7.0
             "LinkSkillMaxLinks", 5.0
             "FortifiedDurationAfterBeingHitMs", 4000.0
             "FortifiedLostRecentlyDurationMs", 4000.0
@@ -282,7 +282,7 @@ module Tables =
             "HauntedMoreDamagingAilmentEffectOnSelf", 10.0
             "BaseComboStacksDecayDelayMs", 6000.0
             "SpectralShadePhysicalDamagePercentToConvertToChaos", 100.0
-            "ReapersTouchDuration", 6.0
+            "ReapersTouchDuration", 15.0
             "ViperBiteIndicatorRange", 80.0
             "ViperBiteIndicatorDelayMs", 2000.0
             "FesteringWoundsPoisonMagnitude", 2.0
@@ -292,6 +292,10 @@ module Tables =
             "SlamsDestroyCorpsesBloodGroundRadius", 15.0
             "SlamsDestroyCorpsesBloodGroundBaseDurationMs", 4000.0
             "ConquerorsCommanderStationingSupplyCost", 20000.0
+            "BatIdolSoulCorePercentageOfMaxLifeToBloodGroundDamagePerSecond", 25.0
+            "BatIdolSoulCoreBloodGroundDurationMs", 4000.0
+            "ElectrifiedImpaleExtractionBeamTargetRadius", 80.0
+            "ElectrifiedImpaleExtractionBeamDuration", 0.2
         ]
 
     /// Metadata/Monsters/Monster.ot

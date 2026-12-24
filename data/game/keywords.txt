@@ -367,7 +367,7 @@ Traps cannot be used to Attack directly. Instead, they can be thrown to a target
 By default:
 • Traps arm 0.4 seconds after landing, affected by modifiers to Detonation Time
 • Armed Traps Trigger if there is an enemy within 1.6 metres of them
-• Your Trap Limit is 5
+• Your Trap Limit is 7
 
 Traps will not Trigger while you are in Stealth, but throwing a Trap does not break Stealth. Entering Stealth causes Traps to regain a cooldown use.
 
@@ -1032,7 +1032,7 @@ You can have up to 100 Reaper's Touch.
 
 You lose 1 Reaper's Touch if able when Hitting a Normal or Magic target to give that Hit Culling Strike and infinite Culling Strike threshold.
 
-All Reaper's Touch is lost if you go 10 seconds without gaining any.
+All Reaper's Touch is lost if you go 15 seconds without gaining any.
 Minion Commands
 Some Minions can be Commanded to perform certain actions. This requires you to use the corresponding Command skill, which will cause one of your Minions to carry out the Command.
 Difficulty
@@ -1483,7 +1483,7 @@ Hits that can inflict Impale cannot Extract Impale.
 Spectral Impale
 Spectral Impales behave identically to Impale, except that when Extracted they add unscalable Chaos damage instead of Physical damage, and cause an explosion that deals unscalable Chaos damage equal to 60% of the stored damage to the target and all other targets within 1.5 metres.
 Electrified Impale
-Electrified Impales behave identically to Impale, except that when Extracted they add unscalable Lightning damage instead of Physical damage, and cause an explosion that deals unscalable Lightning damage equal to 40% of the stored damage to the target and all other targets within 1.5 metres. This explosion can Electrocute.
+Electrified Impales behave identically to Impale, except that when Extracted they add unscalable Lightning damage instead of Physical damage, cause an explosion that deals unscalable Lightning damage equal to 40% of the stored damage to the target and all other targets within 1.5 metres, and fire a Lightning beam at an enemy within 8 metres dealing the same damage. The damage of the explosion and beam can Electrocute.
 Black Venom Impale
 Your weapons have been coated in Black Venom providing the following benefits:
  - Impales inflicted are Spectral.
@@ -2875,7 +2875,7 @@ Purifying Corpses prevents them from being consumed by any entity.
 
 Undead or Demons that are Purified Explode, dealing a tenth of their maximum Life as Lightning Damage
 Buried Blade
-Buried Blade is a Triggered skill which is Triggered certain skills and effects, such as Earthrend.
+Buried Blade is a Triggered skill which is Triggered by certain skills and effects, such as Earthrend.
 
 It makes a blade emerge from the ground, damaging nearby enemies and persisting for a duration. These Blades can be charged by Chaining Lightning beams, causing them to fire their own Chain Lightning at nearby targets.
 Bejewelled
@@ -3108,9 +3108,12 @@ Milestones:
 • 25: 15% More Evasion and Energy Shield
 • 60: Gain 20 Reapers Touch (once per area)
 • 100: Gain 5 life on Opening Blow
-• 150: Enemies in your Presence are Haunted
+• 150: 30% increased Damage
+• 200: Enemies in your Presence are
+Haunted for 4 seconds
 • 250: 8% increased Skill Speed
-• 400: Intimidate enemies in your Presence on kill
+• 350: Intimidate enemies in your Presence on kill
+• 450: 10% increased Movement Speed
 • 600: Gain 5% increased Critical Hit chance per second up to 40%, resetting when you Critically Hit
 • 800: 50% increased Opening Blow Threshold
 • 1000: Culling Strike against Unique Enemies, with 100% increased Culling Strike Threshold
@@ -3214,3 +3217,10 @@ Killing Blows with Eviscerate grant additional Strikes for that use of the Skill
 Normal monsters grant 1 additional Strike.
 Magic monsters grant 2 additional Strikes.
 Rare and Unique monsters grant 3 additional Strikes.
+Hulking Form
+Hulking Form Grants:
+• 7% increased Maximum Life
+• Gain 10% of Damage as Extra Physical Damage
+• 10% increased Area of Effect for Attacks
+
+Maximum 1 Hulking Form
