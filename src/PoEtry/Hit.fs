@@ -29,6 +29,9 @@ type ProjectileShape =
       /// A rain that falls into a cone of this many degrees in front of the player, as long as
       /// the rain's area (0: a disc around the target).
       RainCone: float
+      /// The rain lands from the middle of its area outwards ("starting at the centre and
+      /// spreading outward"): each impact farther out than the one before, at any angle.
+      RainOutward: bool
       /// Each projectile's reach varies by up to this share either way (its speed varies).
       RangeVariation: float
       /// Shards that spring from the enemy that was hit and fly on: they cannot hit it.
@@ -101,6 +104,7 @@ module ProjectileShape =
           FromImpact = false
           Passing = 0.0
           RainCone = 0.0
+          RainOutward = false
           RangeVariation = 0.0
           SkipPrimary = false
           Rain = None

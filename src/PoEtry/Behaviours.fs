@@ -713,7 +713,7 @@ module Behaviours =
             let effect = Mods.mult ctx [ Named(if isCurse then "CurseEffect" else "MarkEffect") ] all
             // "Enemies you Curse are Hindered, with 15% reduced Movement Speed" (it comes and goes
             // with the curse, and like it is weaker on an enemy that curses are weaker on)
-            let hinder = if isCurse && Mods.flag Ctx.empty (Named "CursesHinder") all then [ Mod.more (Named "MovementSpeed") -15.0 ] else []
+            let hinder = if isCurse && Mods.flag Ctx.empty (Named "CursesHinder") all then [ Mod.more (Named "MovementSpeed") (-15.0 * Mods.inc Ctx.empty [ Named "SlowMagnitude" ] all) ] else []
             Some(name, duration, (monster |> List.map (Mod.scaled effect)) @ hinder, player |> List.map (Mod.scaled effect >> Mod.from skill.Name))
 
     /// "Curse zones erupt after a delay" (`curse_delay_duration_ms`), slower or faster with
@@ -773,8 +773,8 @@ module Behaviours =
 
     /// Freezing Mark, Voltaic Mark: "When the Marked target is Frozen, the Mark Activates,
     /// granting you a Buff which gives extra Cold damage". The buff is given by a hit on a marked
-    /// enemy that is frozen (electrocuted) and lasts the gem's secondary duration. The mark is
-    /// not taken off: while the enemy stays frozen the buff is refreshed (a little generous).
+    /// enemy that is frozen (electrocuted) and lasts the gem's secondary duration; the mark is
+    /// consumed by it (the skill's text and the keyword say so).
     let markBuff (db: GameDb) (charMods: ModDb) (setup: GemSetup) (skill: Skill) : Rule list =
         let raw = Gems.rawStats db charMods { setup with Supports = [] }
         let pick (ending: string) = raw |> List.tryPick (fun (k, v) -> if k.EndsWith ending && v > 0.0 then Some v else None)
@@ -799,7 +799,10 @@ module Behaviours =
             | Some v when duration > 0.0 ->
                 let mods = [ for t in DamageType.all -> Mod.base' (GainAs(t, element)) v |> Mod.from skill.Name ]
                 [ { Hook = OnHit; Filter = AnySkill; Chance = 100.0
-                    Reaction = IfEnemyHas("Mark:" + skill.Name, IfEnemyHas(state, GrantBuff(skill.Name + " activated", duration, 1, mods))) } ]
+                    Reaction = IfEnemyHas("Mark:" + skill.Name, IfEnemyHas(state, GrantBuff(skill.Name + " activated", duration, 1, mods))) }
+                  // "... and Consuming the Mark" ("When a Mark Activates, it will cause an extra effect and then be Consumed")
+                  { Hook = OnHit; Filter = AnySkill; Chance = 100.0
+                    Reaction = IfEnemyHas("Mark:" + skill.Name, IfEnemyHas(state, RemoveDebuff("Mark:" + skill.Name))) } ]
             | _ -> []))
 
     /// Toxic Domain: "While in the Bloom, you have increased Skill costs ... and your Projectile
@@ -1734,7 +1737,7 @@ module Behaviours =
     /// the grenade bursts (the enemy aimed at), or where a projectile of the barrage hits, of
     /// the skill's radius and for its duration. An enemy in it is covered in Oil: slowed ("Oil
     /// Slows enemy movement speed by X%"), exposed ("Oil applies Exposure, lowering Total
-    /// Elemental Resistances by X%": Fire Exposure, by the buff's text) and takes more
+    /// Elemental Resistances by X%": Exposure lowers all three, the game's keyword says) and takes more
     /// Flammability; a Detonator's hit is sure to Ignite it. Lit, the ground burns with the
     /// Ignite that lit it and "adds X% of this Attack's Fire Damage as unscalable Damage to the
     /// Ignite": that share of what the attack would deal as fire with all its physical damage
@@ -1771,7 +1774,7 @@ module Behaviours =
                     GrowPerSecond = grow
                     GrowMax = most
                     Mods =
-                        [ if slow < 0.0 then yield Mod.more (Named "MovementSpeed") slow
+                        [ if slow < 0.0 then yield Mod.more (Named "MovementSpeed") (slow * Mods.inc Ctx.empty [ Named "SlowMagnitude" ] charMods)
                           yield Mod.more (Named Ailments.flammabilityTaken) Constants.oilFlammabilityMore
                           yield Mod.base' (Named Ailments.coveredInOil) 1.0 ]
                     Exposure = exposure

@@ -231,7 +231,7 @@ let standsOnGround (now: float) (live: GroundState list) (w: World) (e: EnemySta
         e.Debuffs
         |> set Ground.oiled (oil |> Option.map (fun g -> g.Spec.Mods))
         |> set Ground.ignited (if onFire then Some [] else None)
-        |> set Ground.exposed (if exposure > 0.0 then Some [ Mod.base' (Resist Fire) (-exposure * effectOnSelf e "ExposureEffectOnSelf") ] else None)
+        |> set Ground.exposed (if exposure > 0.0 then Some [ for t in DamageType.elemental -> Mod.base' (Resist t) (-exposure * effectOnSelf e "ExposureEffectOnSelf") ] else None)
     // the storm's damage of the element it took up
     let stays (d: DotInstance) = not (d.Ailment.IsNone && System.Double.IsPositiveInfinity d.Expires) || dots |> List.exists (fun (l, _, dps, _) -> l = d.Label && dps = d.Dps)
     let kept = if e.Dots |> List.forall stays then e.Dots else e.Dots |> List.filter stays

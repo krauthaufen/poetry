@@ -174,7 +174,8 @@ module Ailments =
 
         let chill =
             let cold = source Chill
-            let effect = Constants.chillEffectMultiplier * cold / threshold defender * magnitudeMult ctx mods Chill
+            // ("Slow Magnitude" scales any debuff's slow, the game's keyword says: Chill's is its magnitude)
+            let effect = Constants.chillEffectMultiplier * cold / threshold defender * magnitudeMult ctx mods Chill * Mods.inc ctx [ Named "SlowMagnitude" ] mods
             [ if effect >= Constants.chillMinEffect then
                   // a chill below 30% is discarded; at most 50%
                   yield Status(Chill, min Constants.chillMaxEffect effect, duration ctx mods Chill) ]

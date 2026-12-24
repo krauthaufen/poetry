@@ -2,11 +2,9 @@
 # One line a guess: the rule's subsection and name as RULES.md has them, a tab, the explanation.
 # tools/rules/guesses.py puts them into GUESSES.md and the site's guesses page, and names every
 # guess that has none here. Keep each to a few plain sentences.
-
 # Hit damage
 Hit damage / Double damage	A hit with a chance to deal Double Damage simply deals twice its damage. No source says more, so nothing else is assumed.
 # Mitigation
-Armour Break / Duration	Fully broken armour comes back after 12 seconds; the game says that. For armour that is only partly broken it says nothing, and the simulator lets it come back after the same 12 seconds.
 # Ailments
 Ailments / Ailment durations	Electrocute is counted among the elemental ailments, so "increased Duration of Elemental Ailments" lengthens it too. That is from memory of the game's keyword, not from the data.
 # Timing and the event engine
@@ -24,7 +22,7 @@ Encounters and geometry / Projectiles	Several projectiles are spread evenly in a
 Encounters and geometry / Default spread	The fan of several projectiles is 30 degrees wide in all unless the skill's data names an angle.
 Encounters and geometry / Fork	A projectile that forks splits in two, each 60 degrees off the old line (a number from the first game). They are taken to fly straight and only as far as the old one had left.
 Encounters and geometry / Shocked Ground	A Shock can leave Shocked Ground under the enemy. The ground's Shock is taken to have the basic strength (20% more damage taken); the data gives it none. Only the shocked enemy is treated as standing in it.
-Encounters and geometry / Slow magnitude	"Increased Slow Magnitude" of debuffs is applied to Maim and Hinder only. Chill and a curse's own slow are left as they are. Which debuffs the game counts as a slow here is assumed.
+Encounters and geometry / Slow magnitude	"Increased Slow Magnitude" scales every slow the character puts on monsters, Chill included (the game says so). That it multiplies with "increased Chill Magnitude" is assumed.
 Encounters and geometry / Spark	Sparks spread wider the more there are and zigzag as they fly. The widening (15 degrees per spark) and the length of one zigzag step are not in the data.
 Encounters and geometry / Full circle from the player	A skill that fires projectiles in a full circle is not aimed, so its first projectile points in a random direction and the rest follow evenly around.
 Encounters and geometry / Damage per target	When one use hits several enemies, each enemy gets its own damage roll. The game might roll once for the whole use instead.
@@ -33,7 +31,7 @@ Timing and the event engine / States of a while ago	Bonuses "for each X recently
 Resources over time / Chance to not remove charges	Chances not to lose charges on use are simply added up, and at 100% charges are never lost. Flicker Strike is known to be capped at 75% in the game; other skills may have a hidden cap too.
 Encounters and geometry / Projectiles of `ProjectilesNotFromUser` skills (Falling Thunder)	Some skills fire projectiles from where they strike, not from the character (Falling Thunder). They are taken to start at the impact, fly outwards away from the player, and hit an enemy they start inside at once.
 Encounters and geometry / Slam impact point	A slam lands a set distance in front of the character (1.5 metres unless changed), or on the enemy's centre if that is closer.
-Encounters and geometry / Walls and terrain chain	A projectile that can chain off terrain flies from the wall to the nearest enemy it has not hit, within 3 metres. With nobody in range it bounces like off a mirror. Range and fallback are assumed.
+Encounters and geometry / Walls and terrain chain	A projectile that can chain off terrain flies from the wall to the nearest enemy it has not hit, within chain range (6 metres, the game says). With nobody in range it bounces like off a mirror; that fallback is assumed.
 # The player: pools, costs, incoming damage
 The player: pools, costs, incoming damage / Jade	Jade (1% physical damage reduction per stack, one stack a second, up to 10) is never lost once gained. The game's texts name no way to lose it.
 The player: pools, costs, incoming damage / Resistances	The campaign takes 60% off fire, cold and lightning resistance by its end. Every character is given the full penalty, also one still in the campaign, where it is smaller.
@@ -42,7 +40,7 @@ The player: pools, costs, incoming damage / Mana on kill	"Mana on kill" is given
 The player: pools, costs, incoming damage / Monster hits	How hard and how often monsters hit is a rough borrowed model: one hit every 1.5 seconds, 40% physical and 20% each element, sized by monster level. Real monsters each have their own attacks.
 The player: pools, costs, incoming damage / Monster movement	Monsters walk straight at the player at 3.5 metres a second and stop 0.8 metres away. Both numbers are assumed; real monsters differ in speed and reach.
 The player: pools, costs, incoming damage / Flask effect duration	"Increased Flask Effect Duration" stretches a flask's recovery over more time without adding to the amount, as in the first game.
-The player: pools, costs, incoming damage / Mana flask	The mana flask is drunk, at no cost in time, when mana is below twice the next skill's cost. A normal monster's kill gives it one charge. Both are assumed player behaviour and game values.
+The player: pools, costs, incoming damage / Mana flask	The mana flask is drunk, at no cost in time, when mana is below twice the next skill's cost. That is assumed player behaviour.
 The player: pools, costs, incoming damage / Body armour scoped	"+1 Energy Shield per X Evasion on Body Armour" is worked out from the body armour's evasion after that item's own increases. The order is assumed.
 The character sheet / Runic Ward	Runic Ward from items is taken as the item shows it, times its increases. Nothing was available to check the total against.
 Spirit / Total	Spirit from a sceptre counts only while its weapon set is in hand. If the persistent gems would not fit otherwise, the simulator assumes the other set is the one in hand.
@@ -87,7 +85,7 @@ Totems, curses, buffs, damage over time / Shapeshift skills	A character that use
 Named effects / Onslaught on kill	"Chance to gain Onslaught on kill" lasts 4 seconds where the line names no time, as the versions that do name one.
 Named effects / Thorns	Thorns damage is raised by bonuses to all damage but not by those for attacks or spells, and it cannot crit unless something adds a chance.
 Named effects / Life and energy shield lost on use	"Lose Life when you use a Chaos Skill" is paid for skills the character uses itself, not for triggered ones.
-Named effects / Arctic Armour	Arctic Armour's burst deals damage for every stage held, including the one it then uses up.
+Named effects / Arctic Armour	Arctic Armour's burst counts spell damage added by the character's lines once. That is assumed.
 Named effects / Ancestral Bond and more totems	Ancestral Bond doubles the totem limit after other bonuses to it are added, and always allows at least one totem. The order is assumed.
 Named effects / Spirit shared by totems and minions	With Ancestral Bond totems cost Spirit. What is left is shared evenly between totem gems and minion gems.
 Named effects / Life regeneration granted to allies	"Your Base Life Regeneration is granted to Allies": base is taken as the regeneration before any increases.
@@ -99,7 +97,7 @@ What the attacker does to the enemy / A random element	"Extra Damage of a random
 What the attacker does to the enemy / Additional Remnants	Different chances for an additional Remnant are added together.
 Warcries / Using them up	Attacks empowered by a warcry: each attack the player makes uses one up. Triggered attacks and the cry itself do not.
 Warcries / Marked and Blinded monsters' critical hits	"Enemies have no Critical Damage Bonus for N seconds after you Blind them": those seconds are taken to be the time the enemy stays Blinded.
-Heralds / Herald of Plague	Herald of Plague can Hinder the enemies its Poison spreads to. The Hinder is taken to last as long as that Poison.
+Heralds / Herald of Plague	Herald of Plague spreads the strongest Poison of an enemy you kill; of equal ones, the one with the most time left. Which of equals is assumed.
 Heralds / Kills by damage over time	An enemy that dies of damage over time counts as the player's kill and gives everything a kill gives that is not tied to a hit. The game may be stricter for some "on kill" effects.
 Heralds / Chains	A herald's own hits never set off heralds. This is from memory of the game, with no source to hand.
 Heralds / Herald of Ash	The Ignite that Herald of Ash spreads is a share of the overkill damage and is not raised by anything else the character has.
@@ -144,13 +142,13 @@ Parts and forms of a skill / Perfect Timing	Skills with a Perfect Timing window 
 Parts and forms of a skill / Chained attacks	Attacks that are a chain of strikes (Ice Strike, Tempest Flurry) go through their strikes in order, and any other skill in between starts the chain over.
 Parts and forms of a skill / Several strikes in one use	Rapid Assault's stabs are spread evenly over the use, and both cuts of Cross Slash always hit the target. Against small monsters the second is generous.
 Skills by name / Requiem (The Last Lament)	Requiem starts the fight charged, and its charge only begins to build again once its 12 seconds of firing are over.
-Skills by name / Hailstorm Rounds	Hailstorm Rounds starts the fight with all its bolts, and each bolt lands at a random spot within 4 metres of the target.
+Skills by name / Hailstorm Rounds	Hailstorm Rounds starts the fight with all its bolts. That is assumed.
 Skills by name / Twister	A twister wanders up to 1 metre to either side of its line as it travels. How far it really strays is not in the data.
 Skills by name / Whirlwind	Whirling Slash's whirlwind is taken to be at full strength when the fight starts, as if built up beforehand. It matters most for fights that last only seconds.
 Skills by name / Wind skills boosted by elemental ground	If several lines say wind skills count as boosted by chilled, ignited or shocked ground, only the first applies, unless a line says several may.
 Skills by name / Ball Lightning	Ball Lightning travels 10 metres and zaps what is near it on the way. The 10 metres is assumed.
 Skills by name / Living Bomb	A Living Bomb seed that is not set off within its duration disappears without exploding.
-Skills by name / Flicker Strike	Flicker Strike's extra strikes each take a fixed fraction of the first one's time, and the Power Charges are consumed all together or not at all.
+Skills by name / Flicker Strike	Flicker Strike's Power Charges are consumed all together or not at all, after the last strike.
 How a fight starts and is played / Reach on a map	On a map a triggered skill reaches up to 8 metres, and a skill whose target died goes for someone within 2 metres of that spot. Both distances are assumed.
 How a fight starts and is played / Timing on a map	On a map the player starts a skill a little before an approaching enemy is in reach, so that it lands as the enemy arrives.
 Skills by name / Grenades activating twice	A grenade's chance to "activate a second time" is rolled for each enemy its blast hits, not once for the whole blast. On average it is the same.
@@ -163,7 +161,7 @@ Skills by name / Fear Incarnate	Fear Incarnate stacks all share one timer that e
 How a fight starts and is played / Totems	A totem uses its skill with the character's own modifiers and numbers ("per 100 maximum Mana" and the like).
 Skills by name / Flames of Chayula	Flames of Chayula are taken to be picked up the moment they appear. One in three is the purple kind that adds chaos damage, a number from patch notes.
 How a fight starts and is played / Low life	The fight starts at low life (35%) only if the build gains from low life and has a way to stay there. Otherwise it starts at full life.
-The sheet: items, passives, attributes / Hollow Palm Technique	Bare-handed attacks (Hollow Palm) are made 1.2 times a second with no base critical hit chance, numbers from the first game, and count as quarterstaff attacks for bonuses.
+The sheet: items, passives, attributes / Hollow Palm Technique	Bare-handed attacks (Hollow Palm) have no base critical hit chance, a number from the first game, and count as quarterstaff attacks for bonuses.
 The sheet: items, passives, attributes / Skills an item triggers	"Hits with this Weapon have a chance to trigger X" is rolled for every attack hit the player makes, without checking that this weapon dealt it.
 Skills by name / Entangle	Entangle's vines deal their hit when they attach, and the limit of three vines is per enemy however many fissures stand.
 Parts and forms of a skill / Damage that starts from a Unique enemy	Bonuses for explosions "originating from a Unique enemy" apply whenever the enemy that is hit is unique.
@@ -184,7 +182,6 @@ Meta gems and triggers / Energy from melee hits / kills	Meta gems that gain ener
 # Runic Ward, remnants, Infernal Flame
 Runic Ward, remnants, Infernal Flame / Ward remnants	A ward remnant is collected one second after it appears.
 # Constants
-Constants / unarmedAttacksPerSecond	How fast bare hands attack and how often they crit: taken from the first game.
 Constants / explodeOnKillRadius	How far the explosion of a killed enemy reaches: 2 metres.
 Constants / crowdedWait	How long a melee minion with no room at the enemy waits before it looks for room again.
 Constants / playerLightStunDuration	How long a light stun interrupts the player.
@@ -199,3 +196,4 @@ Constants / triggerStray	A triggered skill whose cause has just died still hits 
 Constants / fallingThunderCone	How wide the cone of Falling Thunder's slam is: 45 degrees in all.
 Constants / triggerReach	On a map, how far from the player a triggered skill can find its target: 8 metres.
 The character sheet / Augments counted	Some lines count the runes, soul cores or idols socketed in your gear. We leave out the other weapon set's items, as for other "equipped" counts; whether the game does is not verified.
+Constants / unarmedCritChance	How often bare hands crit at base: none, a number taken from the first game.

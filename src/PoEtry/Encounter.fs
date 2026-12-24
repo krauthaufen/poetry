@@ -89,6 +89,11 @@ type Targeting =
     | Strongest
 
 module Rarity =
+    /// How often a state can be consumed and stay: "By default, Freeze can be Consumed 1 additional
+    /// time from Rare enemies before being removed, or 2 additional times from Unique enemies"
+    /// (the game's keyword Freeze; Electrocute's says the same of Electrocution).
+    let consumedAgain (state: string) (r: Rarity) =
+        if state = "Frozen" || state = "Electrocuted" then (match r with Rare -> 1 | Unique -> 2 | _ -> 0) else 0
     let name r =
         match r with
         | Normal -> "normal"
@@ -168,7 +173,8 @@ module DamageProfile =
 
 module MonsterPower =
     /// Monster power by rarity for meta gem energy: normal 1, magic 2, rare 5, unique / boss 20.
-    /// Community values (Mobalytics; boss 20 widely agreed, magic and rare disputed).
+    /// The game's keyword Power: "An average monster has a Power of 1 ... multiplied according to
+    /// the monster's Rarity: Normal: 1 Magic: 2 Rare: 5. Unique monsters always have 20 Power."
     let ofRarity (r: Rarity) =
         match r with
         | Normal -> 1.0
@@ -177,12 +183,15 @@ module MonsterPower =
         | Unique -> 20.0
 
 module RarityCharges =
-    /// Flask charges per kill: 1 for a normal monster, scaled by the rarity's
-    /// monster_base_flask_charges_percent_of_monster_power (+50% / +150% / +150%, game data).
-    /// The base of 1 is a GUESS.
+    /// Flask charges per kill, the game's keyword Flask: "Normal enemies grant Flask charges equal
+    /// to half their Power / Magic enemies ... equal to their Power / Rare and Unique enemies ...
+    /// twice their Power". The rarity's monster_base_flask_charges_percent_of_monster_power
+    /// (+50 / +150 / +150, game data) is that on top of the normal monster's half. The power is
+    /// an average monster's of that rarity (1, 2, 5, 20).
     let flaskChargesPerKill (r: Rarity) =
         let key = match r with Normal -> "" | Magic -> "Magic" | Rare -> "Rare" | Unique -> "Unique"
-        1.0 + (RarityData.stats |> List.tryPick (fun (rr, s, v) -> if rr = key && s = "monster_base_flask_charges_percent_of_monster_power" then Some v else None) |> Option.defaultValue 0.0) / 100.0
+        let more = RarityData.stats |> List.tryPick (fun (rr, s, v) -> if rr = key && s = "monster_base_flask_charges_percent_of_monster_power" then Some v else None) |> Option.defaultValue 0.0
+        MonsterPower.ofRarity r * (50.0 + more) / 100.0
 
 
 module EnemyDef =
@@ -750,12 +759,14 @@ module Geometry =
             |> List.map (fun e -> e.Name)
         | Projectiles ({ Rain = Some (area, impact) } as p) ->
             // every projectile lands at a random point of the area and hits what is in reach
+            // (a rain that spreads outward: the k-th at its share of the area's radius, at any angle)
             let area, impact = radius area areaMult, radius impact areaMult
             // "Can Hit each enemy only once every N seconds": what lands on an enemy too soon
             // after the last one that hit it does nothing to it
             let last = System.Collections.Generic.Dictionary<string, float>()
             [ for k in 0 .. p.Count - 1 do
                 let r, a = area * sqrt (rng.Float()), 2.0 * System.Math.PI * rng.Float()
+                let r = if p.RainOutward then area * sqrt ((float k + 0.5) / float p.Count) else r
                 let at =
                     if p.RainCone > 0.0 then
                         Vec.scale r (Vec.ofAngle (Vec.angle primary.Position + (a / (2.0 * System.Math.PI) - 0.5) * p.RainCone * System.Math.PI / 180.0))

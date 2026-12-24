@@ -24,9 +24,11 @@ module Constants =
            187, 281; 194, 291; 200, 300; 207, 310; 213, 320; 219, 329; 226, 339; 232, 348; 239, 358; 245, 367
            251, 377; 258, 387; 264, 396; 270, 405; 276, 415; 283, 424; 289, 434; 295, 443; 302, 452; 308, 462 |]
         |> Array.map (fun (a, b) -> float a, float b)
-    /// Unarmed attacks per second and base critical hit chance: PoE1's numbers (its unarmed
-    /// damage rolls, 2 to 5-8 by class, are PoE2's too). A guess.
-    let unarmedAttacksPerSecond = 1.2
+    /// Unarmed attacks per second: "Base unarmed attack time is now 1.65 attacks per second
+    /// (previously 1.4)" (patch notes of 0.4.0, on poe2db's Hollow Palm Technique page; nothing
+    /// later changes it).
+    let unarmedAttacksPerSecond = 1.65
+    /// The base critical hit chance of bare hands: PoE1's number. A guess.
     let unarmedCritChance = 0.0
     /// How fast a character runs, game units a second (10 = 1 m): the game's
     /// Metadata/Characters/Character.ot, base_speed = 37. (Sprinting is 50% more: not walked here.)
@@ -274,9 +276,10 @@ module Constants =
     /// the game does not say, and what causes a trigger can be a screen away).
     let triggerReach = 80.0
 
-    /// Flicker Strike: "Teleports and Strikes N additional times per Power Charge, with 285% more
-    /// Attack Speed" (the number is in the description's text, not a stat).
-    let flickerMoreSpeed = 285.0
+    /// Flicker Strike: "Teleports and Strikes N additional times per Power Charge, with 185% more
+    /// Attack Speed" (the gem's `flicker_strike_repeat_attack_speed_+%_final`; the 285% of older
+    /// texts was a description bug, patch notes of 1.0.0).
+    let flickerMoreSpeed = 185.0
 
     /// "The chance to not remove Charges on use for Flicker Strike now has a maximum chance of 75%"
     /// (0.5.0b Hotfix 12; neither in the tooltip nor in the data).

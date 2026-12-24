@@ -596,13 +596,14 @@ let spreadPoison (c: Reacting) radius hinder (w: World) =
             |> List.sortByDescending (fun d -> d.Dps, d.Expires) |> List.truncate 1
         if poisons.IsEmpty then w
         else
-            let longest = poisons |> List.map (fun d -> d.Expires - w.Time) |> List.max
+            // ("Hinder lasts for 4 seconds by default", the game's keyword; the gem names no other time)
+            let hinderFor = Ailments.baseDuration Hinder
             alive w
             |> List.filter (fun o -> o.Def.Name <> t && Vec.dist o.Def.Position dead.Def.Position <= radius + o.Def.Size)
             |> List.fold (fun w o ->
                 let w = poisons |> List.fold (fun w d -> inflict o.Def.Name c.Actor.Name (Dot(Poison, d.Type, d.Dps, d.Expires - w.Time, d.MaxStacks)) w) w
                 let w = { w with Counts = bump "spread:Poison" w.Counts }
-                if c.Rng.Chance hinder then addDebuff o.Def.Name "Hindered" longest 1 [] w else w) w
+                if c.Rng.Chance hinder then addDebuff o.Def.Name "Hindered" hinderFor 1 [] w else w) w
     | None -> w
 
 // ---- what a use that has begun sets going (`startUse` below goes through these in order) ----

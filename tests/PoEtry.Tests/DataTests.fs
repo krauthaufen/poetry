@@ -588,12 +588,44 @@ let run (test: string -> (unit -> unit) -> unit) (near: float -> float -> unit) 
             | _ -> failwith "Arc is a projectile"
         | a -> failwithf "%A" a)
 
+    test "Flask charges per kill follow the monster's power: half of it for a normal one, all for a magic one, twice for a rare or unique one" (fun () ->
+        near 0.5 (RarityCharges.flaskChargesPerKill Normal)
+        near 2.0 (RarityCharges.flaskChargesPerKill Magic)
+        near 10.0 (RarityCharges.flaskChargesPerKill Rare)
+        near 40.0 (RarityCharges.flaskChargesPerKill Unique))
+
+    test "Freeze and Electrocution can be consumed once more on a rare enemy and twice more on a unique one; other states and rarities not" (fun () ->
+        equal 0 (Rarity.consumedAgain "Frozen" Normal)
+        equal 0 (Rarity.consumedAgain "Frozen" Magic)
+        equal 1 (Rarity.consumedAgain "Frozen" Rare)
+        equal 2 (Rarity.consumedAgain "Electrocuted" Unique)
+        equal 0 (Rarity.consumedAgain "Shocked" Unique))
+
+    test "Slow Magnitude scales Chill: the same cold hit chills 20% more with 20% increased Slow Magnitude" (fun () ->
+        // 800 cold against an ailment threshold of 2000: a chill between the least and the most
+        let chillOf (mods: Mod list) =
+            let foe : Defender = { Level = 83; Mods = ModDb.ofList [ Mod.more AilmentThreshold ((2000.0 / Constants.ailmentThreshold 83 - 1.0) * 100.0) ] }
+            let hit : HitResult = { Unmitigated = Map.ofList [ Cold, 800.0 ]; Dealt = Map.ofList [ Cold, 800.0 ]; Crit = false }
+            Ailments.fromHit (Rng 1u) Ctx.empty (ModDb.ofList mods) foe hit
+            |> List.tryPick (fun a -> match a with Status (Chill, m, _) -> Some m | _ -> None)
+        match chillOf [], chillOf [ Mod.inc (Named "SlowMagnitude") 20.0 ] with
+        | Some plain, Some more -> near (plain * 1.2) more
+        | a -> failwithf "%A" a)
+
+    test "Hailstorm Rounds rains from the centre outward" (fun () ->
+        let setup = { Gem = "Hailstorm Rounds"; Level = 20; Quality = 0; StatSet = 1; Supports = [] }
+        match Gems.skill db.Value ModDb.empty None setup with
+        | Ok ({ Delivery = Projectiles p }, _) -> equal true p.RainOutward
+        | a -> failwithf "%A" a)
+
     test "Freezing Mark: a hit on the marked, frozen enemy gives 30% of damage as extra cold for 10 s" (fun () ->
         let setup = { Gem = "Freezing Mark"; Level = 20; Quality = 0; StatSet = 1; Supports = [] }
         match Gems.skill db.Value ModDb.empty None setup with
         | Ok (s, _) ->
             match Behaviours.markBuff db.Value ModDb.empty setup s with
-            | [ { Hook = OnHit; Reaction = IfEnemyHas ("Mark:Freezing Mark", IfEnemyHas ("Frozen", GrantBuff (_, seconds, 1, mods))) } ] ->
+            // (and the mark is consumed by it: "granting you a Buff ... and Consuming the Mark")
+            | [ { Hook = OnHit; Reaction = IfEnemyHas ("Mark:Freezing Mark", IfEnemyHas ("Frozen", GrantBuff (_, seconds, 1, mods))) }
+                { Hook = OnHit; Reaction = IfEnemyHas ("Mark:Freezing Mark", IfEnemyHas ("Frozen", RemoveDebuff "Mark:Freezing Mark")) } ] ->
                 near 10.0 seconds
                 near 30.0 (Mods.sumBase Ctx.empty [ GainAs(Physical, Cold) ] (ModDb.ofList mods))
             | r -> failwithf "%A" r

@@ -183,7 +183,20 @@ let partHappens (a: HitAttempt) (w: World) : bool * World =
     let w =
         if consumesVs && not states.IsEmpty then
             let st = states |> List.find enemyStatus.ContainsKey
-            updateEnemy target (fun en -> { en with Debuffs = Map.remove st en.Debuffs; Immune = Map.add st (w.Time + Constants.consumedImmunity) en.Immune }) w |> fun w -> { w with Counts = bump ("consumed:" + st) w.Counts }
+            // "By default, Freeze can be Consumed 1 additional time from Rare enemies before being
+            // removed, or 2 additional times from Unique enemies" (the keyword; Electrocution's says
+            // the same): how often it was consumed is kept beside it for as long as it lasts
+            let more = Rarity.consumedAgain st e.Def.Rarity
+            let mark = "Consumed:" + st
+            let en = w.Enemies.[target]
+            let used = en.Debuffs |> Map.tryFind mark |> Option.filter (fun x -> x.Expires > w.Time) |> Option.map (fun x -> x.Stacks) |> Option.defaultValue 0
+            let w =
+                if used < more then
+                    let left = en.Debuffs |> Map.tryFind st |> Option.map (fun x -> x.Expires - w.Time) |> Option.defaultValue 0.0
+                    addDebuff target mark left 3 [] w
+                else
+                    updateEnemy target (fun en -> { en with Debuffs = en.Debuffs |> Map.remove st |> Map.remove mark; Immune = Map.add st (w.Time + Constants.consumedImmunity) en.Immune }) w
+            { w with Counts = bump ("consumed:" + st) w.Counts }
         else w
     true, w
 

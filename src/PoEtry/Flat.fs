@@ -598,6 +598,7 @@ module Flat =
     let private qAilChance = perAilment (fun a -> site MSkill Base [ AilmentChance a ])
     let private qAilChanceMult = perAilment (fun a -> siteMult MSkill [ AilmentChance a ])
     let private qFaster = site MSkill Inc (named "FasterAilments")
+    let private qSlowMagnitude = site MSkill Inc (named "SlowMagnitude")
     let private qFasterIgnite = site MSkill Inc [ Named "FasterAilments"; Named "FasterIgnite" ]
     let private qFasterBleed = site MSkill Inc [ Named "FasterAilments"; Named "FasterBleed" ]
     let private qFasterPoison = site MSkill Inc [ Named "FasterAilments"; Named "FasterPoison" ]
@@ -967,6 +968,8 @@ module Flat =
           OnlyVs: int[]
           ConsumesVs: bool
           CConsumedVs: int[]
+          /// Beside each of `OnlyVs`: the status that counts how often it was consumed and stayed.
+          ConsumedMark: int[]
           NotVs: int[]
           Takes: int
           CTakes: int
@@ -2076,6 +2079,7 @@ module Flat =
                       OnlyVs = onlyVs |> List.map statuses.Id |> Array.ofList
                       ConsumesVs = flag "ConsumesVs"
                       CConsumedVs = onlyVs |> List.map (fun st -> counts.Id("consumed:" + st)) |> Array.ofList
+                      ConsumedMark = onlyVs |> List.map (fun st -> statuses.Id("Consumed:" + st)) |> Array.ofList
                       NotVs = states "NotVs:" |> List.map statuses.Id |> Array.ofList
                       Takes = (match named' "Takes:" with Some st -> statuses.Id st | None -> -1)
                       CTakes = (match named' "Takes:" with Some st -> counts.Id("consumed:" + st) | None -> -1)
@@ -4322,7 +4326,7 @@ module Flat =
                         elif held then removeDebuff e id
                     set p.SOiled (oil >= 0) (if oil >= 0 then (at gs oil).Spec.Mods else [])
                     set p.SOnFire onFire []
-                    set p.SOilExposure (exposure > 0.0) (if exposure > 0.0 then [ Mod.base' (Resist Fire) (-exposure * e.Info.ExposureK) ] else [])
+                    set p.SOilExposure (exposure > 0.0) (if exposure > 0.0 then [ for t in DamageType.elemental -> Mod.base' (Resist t) (-exposure * e.Info.ExposureK) ] else [])
                     // the storm's damage of the element it took up
                     let wanted = dots
                     let stays (d: FDot) = not (d.Ailing.IsNone && System.Double.IsPositiveInfinity d.Until) || wanted |> List.exists (fun (l, _, dps, _) -> l = d.Label && dps = d.Dps)
@@ -4861,14 +4865,14 @@ module Flat =
                     dead.Dots |> List.filter (fun d -> d.Ailing = Some Poison && d.Until > s.Time)
                     |> List.sortByDescending (fun d -> d.Dps, d.Until) |> List.truncate 1
                 if not poisons.IsEmpty then
-                    let longest = poisons |> List.map (fun d -> d.Until - s.Time) |> List.max
+                    let hinderFor = Ailments.baseDuration Hinder
                     for k in 0 .. s.Live.Length - 1 do
                         let o = at s.Foes (at s.Live k)
                         if o.Life > 0.0 && o.Index <> dead.Index && Vec.dist o.Def.Position dead.Def.Position <= radius + o.Def.Size then
                             for d in poisons do
                                 inflict s o (Dot(Poison, d.Of, d.Dps, d.Until - s.Time, d.Most))
                             bump s count
-                            if rng.Chance hinder then addDebuff s o hindered longest 1 []
+                            if rng.Chance hinder then addDebuff s o hindered hinderFor 1 []
         | RTrigger skill -> trigger s rng skill
         | RGainResource (b, n) -> schedule s s.Time EGainStacks b n 0.0 0.0
         | RDropRemnant (b, delay, extra, count) ->
@@ -6105,7 +6109,7 @@ module Flat =
         if source ev Shock un > 0.0 && rng.Chance(ailmentChance ev n flammable threshold Shock un) then
             out.Add(Status(Shock, Constants.baseShockMagnitude * multQ ev (at qMagnitude (ailmentIndex Shock)), ailmentDuration ev Shock))
         (let cold = source ev Chill un
-         let effect = Constants.chillEffectMultiplier * cold / threshold * multQ ev (at qMagnitude (ailmentIndex Chill))
+         let effect = Constants.chillEffectMultiplier * cold / threshold * multQ ev (at qMagnitude (ailmentIndex Chill)) * incQ ev qSlowMagnitude
          if effect >= Constants.chillMinEffect then
             out.Add(Status(Chill, min Constants.chillMaxEffect effect, ailmentDuration ev Chill)))
         for place in 0 .. flatAilments.Length - 1 do
@@ -6283,8 +6287,14 @@ module Flat =
                 let mutable first = -1
                 for k in 0 .. info.OnlyVs.Length - 1 do
                     if first < 0 && hasStatus ev (at info.OnlyVs k) then first <- k
-                if takeState s e (at info.OnlyVs first) taken then taken <- true
-                put e.ImmuneUntil (at info.OnlyVs first) (s.Time + Constants.consumedImmunity)
+                let st, mark = (at info.OnlyVs first), (at info.ConsumedMark first)
+                let used = if (at e.Has mark) && (at e.Expires mark) > s.Time then (at e.Stacks mark) else 0
+                if used < Rarity.consumedAgain (at s.P.StatusNames st) e.Def.Rarity then
+                    addDebuff s e mark ((at e.Expires st) - s.Time) 3 []
+                else
+                    if takeState s e st taken then taken <- true
+                    removeDebuff e mark
+                    put e.ImmuneUntil st (s.Time + Constants.consumedImmunity)
                 bump s (at info.CConsumedVs first)
             if not met then ()
             elif not (lands s rng e hitChance) then bump s info.CMiss

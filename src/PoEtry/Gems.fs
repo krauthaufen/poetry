@@ -923,6 +923,7 @@ module Gems =
                             match statOf "active_skill_base_area_of_effect_radius", statOf "active_skill_base_secondary_area_of_effect_radius" with
                             | Some a, Some b when (count >= 2 && data.Types.Contains "Rain" && b < a) || rains -> Some(max a b, min a b)
                             | _ -> None
+                        RainOutward = data.Description.Contains "starting at the centre and spreading outward"
                         Explosion = if data.Types.Contains "Area" && (grenade || not (List.contains "is_area_damage" set.Stats)) then radius else None
                         // a grenade bursts where it lands: its hit is the blast ("Explosion radius is")
                         BlastOnly = grenade && data.Types.Contains "Area" && radius.IsSome }
